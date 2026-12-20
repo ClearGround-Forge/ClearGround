@@ -1,0 +1,308 @@
+{
+  "preset_id": "thessaly_flood_2023",
+  "hazard": "flood",
+  "model": "int8",
+  "bbox": [22.74, 39.40, 22.88, 39.51],
+  "grid": {
+    "rows": 2,
+    "cols": 3,
+    "n_tiles": 6,
+    "tile_px": 64,
+    "tile_m": 640,
+    "utm_epsg": 32634,
+    "tile_area_km2": 0.4096
+  },
+  "geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "r00_c00",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.8, 39.45576],
+              [22.80745, 39.45576],
+              [22.80745, 39.46152],
+              [22.8, 39.46152],
+              [22.8, 39.45576]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r00_c00",
+          "row": 0,
+          "col": 0,
+          "status": "affected",
+          "hazard_fraction": 0.75,
+          "affected_km2": 0.3072,
+          "cloud_fraction": 0.0,
+          "valid_fraction": 1.0,
+          "land_cover": "Residential",
+          "land_cover_conf": 0.93,
+          "uncertain": false,
+          "priority": "high"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "r00_c01",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.80745, 39.45576],
+              [22.8149, 39.45576],
+              [22.8149, 39.46152],
+              [22.80745, 39.46152],
+              [22.80745, 39.45576]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r00_c01",
+          "row": 0,
+          "col": 1,
+          "status": "affected",
+          "hazard_fraction": 0.62,
+          "affected_km2": 0.2413,
+          "cloud_fraction": 0.05,
+          "valid_fraction": 0.95,
+          "land_cover": "Annual Crop",
+          "land_cover_conf": 0.91,
+          "uncertain": false,
+          "priority": "medium"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "r00_c02",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.8149, 39.45576],
+              [22.82235, 39.45576],
+              [22.82235, 39.46152],
+              [22.8149, 39.46152],
+              [22.8149, 39.45576]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r00_c02",
+          "row": 0,
+          "col": 2,
+          "status": "affected",
+          "hazard_fraction": 0.4,
+          "affected_km2": 0.1638,
+          "cloud_fraction": 0.0,
+          "valid_fraction": 1.0,
+          "land_cover": "Pasture",
+          "land_cover_conf": 0.44,
+          "uncertain": true,
+          "priority": "low"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "r01_c00",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.8, 39.45],
+              [22.80745, 39.45],
+              [22.80745, 39.45576],
+              [22.8, 39.45576],
+              [22.8, 39.45]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r01_c00",
+          "row": 1,
+          "col": 0,
+          "status": "affected",
+          "hazard_fraction": 0.5,
+          "affected_km2": 0.2048,
+          "cloud_fraction": 0.0,
+          "valid_fraction": 1.0,
+          "land_cover": "River",
+          "land_cover_conf": 0.88,
+          "uncertain": false,
+          "priority": "info"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "r01_c01",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.80745, 39.45],
+              [22.8149, 39.45],
+              [22.8149, 39.45576],
+              [22.80745, 39.45576],
+              [22.80745, 39.45]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r01_c01",
+          "row": 1,
+          "col": 1,
+          "status": "clear",
+          "hazard_fraction": 0.04,
+          "affected_km2": 0.0,
+          "cloud_fraction": 0.0,
+          "valid_fraction": 1.0,
+          "land_cover": "Forest",
+          "land_cover_conf": 0.95,
+          "uncertain": false,
+          "priority": null
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "r01_c02",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [22.8149, 39.45],
+              [22.82235, 39.45],
+              [22.82235, 39.45576],
+              [22.8149, 39.45576],
+              [22.8149, 39.45]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "r01_c02",
+          "row": 1,
+          "col": 2,
+          "status": "cloud_masked",
+          "hazard_fraction": 0.0,
+          "affected_km2": 0.0,
+          "cloud_fraction": 0.7,
+          "valid_fraction": 0.3,
+          "land_cover": null,
+          "land_cover_conf": null,
+          "uncertain": false,
+          "priority": null
+        }
+      }
+    ]
+  },
+  "summary": {
+    "total_km2": 2.4576,
+    "affected_km2": 0.9171,
+    "cloud_masked_km2": 0.4096
+  },
+  "brief": {
+    "headline": "0.92 km² flooded",
+    "hazard": "flood",
+    "affected_km2": 0.9171,
+    "not_assessed_km2": 0.4096,
+    "lines": [
+      {
+        "land_cover": "Residential",
+        "affected_km2": 0.3072,
+        "tiles": 1,
+        "priority": "high",
+        "text": "0.31 km² Residential (High Priority)"
+      },
+      {
+        "land_cover": "Annual Crop",
+        "affected_km2": 0.2413,
+        "tiles": 1,
+        "priority": "medium",
+        "text": "0.24 km² Annual Crop (Medium Priority)"
+      },
+      {
+        "land_cover": "Uncertain",
+        "affected_km2": 0.1638,
+        "tiles": 1,
+        "priority": "low",
+        "text": "0.16 km² Uncertain (Low Priority)"
+      },
+      {
+        "land_cover": "River",
+        "affected_km2": 0.2048,
+        "tiles": 1,
+        "priority": "info",
+        "text": "0.20 km² River (Info)"
+      }
+    ],
+    "text": "0.92 km² flooded — 0.31 km² Residential (High Priority), 0.24 km² Annual Crop (Medium Priority), 0.16 km² Uncertain (Low Priority), 0.20 km² River (Info)"
+  },
+  "receipts": {
+    "source": "Sentinel-2 L2A via Earth Search STAC",
+    "before": {
+      "scene_id": "S2A_34SFJ_20230831_0_L2A",
+      "datetime": "2023-08-31T09:20:31Z",
+      "platform": "sentinel-2a",
+      "mgrs_tile": "34SFJ",
+      "scene_cloud_pct": 1.2,
+      "aoi_cloud_pct": 0.0,
+      "processing_baseline": "05.09"
+    },
+    "after": {
+      "scene_id": "S2A_34SFJ_20230910_0_L2A",
+      "datetime": "2023-09-10T09:20:29Z",
+      "platform": "sentinel-2a",
+      "mgrs_tile": "34SFJ",
+      "scene_cloud_pct": 4.8,
+      "aoi_cloud_pct": 12.5,
+      "processing_baseline": "05.09"
+    },
+    "thresholds": {
+      "mndwi_gt": 0.0
+    },
+    "valid_pixel_pct": 87.5,
+    "generated_at": "2026-12-20T17:00:00Z",
+    "cache_hit": true
+  },
+  "benchmarks": {
+    "active": "int8",
+    "live": {
+      "model": "int8",
+      "n_tiles": 5,
+      "batch_size": 64,
+      "total_ms": 53.5,
+      "per_tile_ms": 10.7
+    },
+    "fp32": {
+      "size_mb": 44.6,
+      "p50_ms_per_tile": 28.91,
+      "p50_ms_batch64": 1850.0,
+      "top1_acc": 0.961
+    },
+    "int8": {
+      "size_mb": 11.2,
+      "p50_ms_per_tile": 10.7,
+      "p50_ms_batch64": 685.0,
+      "top1_acc": 0.958
+    },
+    "speedup_x": 2.7,
+    "size_reduction_pct": 74.9,
+    "hardware": {
+      "cpu": "AMD EPYC 7763",
+      "cores": 2,
+      "ort_version": "1.20.1",
+      "threads": 2
+    }
+  },
+  "timing": {
+    "gis_ms": 12.0,
+    "ml_ms": 53.5,
+    "fusion_ms": 3.5,
+    "total_ms": 71.0
+  },
+  "warnings": [
+    "MOCK DATA"
+  ]
+}
