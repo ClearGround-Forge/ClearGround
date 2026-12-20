@@ -67,19 +67,21 @@ def predict(body: PredictRequest):
     preset = mock.find_preset(body.preset_id)
     if preset is None:
         return error(404, "UNKNOWN_PRESET", "Preset not found")
+    if body.hazard is not None and body.hazard != preset["hazard"]:
+        return error(422, "VALIDATION_ERROR", "hazard does not match the preset")
     return mock.predict(preset, body.model)
 
 
 class ChatTurn(BaseModel):
     role: str
-    content: str
+    content: str = Field(max_length=1000)
 
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     preset_id: str
     model: str = "int8"
-    history: list[ChatTurn] = []
+    history: list[ChatTurn] = Field(default=[], max_length=6)
 
 
 @app.post("/chat")
