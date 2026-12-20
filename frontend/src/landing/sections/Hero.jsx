@@ -46,11 +46,11 @@ export default function Hero({ copyRef, sceneRef }) {
         </div>
       </div>
 
-      <figure ref={sceneRef} className="relative mt-16 overflow-hidden rounded-2xl border border-hair bg-black max-lg:mt-14">
+      <figure ref={sceneRef} className="mt-16 max-lg:mt-14">
         <img
           src="https://picsum.photos/seed/clearground/2400/1350?grayscale"
           width="2400" height="1350" alt="Placeholder image" decoding="async"
-          className="block aspect-video h-auto w-full object-cover max-md:aspect-[4/3]"
+          className="block aspect-video h-auto w-full object-cover [mask-image:linear-gradient(to_bottom,#000_0%,#000e_18%,#0008_38%,#0003_56%,rgb(0_0_0_/_0.04)_72%,rgb(0_0_0_/_0.01)_88%,transparent_100%)] max-md:aspect-[4/3]"
         />
       </figure>
     </section>
