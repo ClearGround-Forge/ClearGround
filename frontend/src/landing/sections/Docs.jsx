@@ -20,13 +20,7 @@ const LINES = [
   { out: "  Saved valley-flood.geojson and valley-flood.tif" },
 ];
 
-const GUIDES = [
-  ["Quickstart", "Install it and make your first map in ten minutes."],
-  ["Picking dates", "Choose before and after images the clouds have not covered."],
-  ["Floods, fires and storms", "What each event type measures and when to use it."],
-  ["Reading the results", "Open the map files in QGIS, Google Earth or a phone."],
-  ["Accuracy and limits", "Where the model gets it wrong and how to check it."],
-];
+const GUIDES = ["Quickstart", "Picking dates", "Floods, fires and storms", "Reading the results", "Accuracy and limits"];
 
 function Terminal() {
   const pre = useRef(null);
@@ -96,18 +90,14 @@ export default function Docs() {
     <Section
       id="docs"
       title="Your first map in three commands."
-      intro="ClearGround runs on Windows, macOS and Linux with Python 3.10 or newer. Draw the area you care about, give it two dates, and it does the rest."
     >
       <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-16 max-lg:grid-cols-1 max-lg:gap-12">
         <Terminal />
         <ul>
-          {GUIDES.map(([title, text], k) => (
+          {GUIDES.map((title, k) => (
             <li key={title}>
-              <a href="#" className={cx("group block border-t border-hair py-5", k === GUIDES.length - 1 && "border-b")}>
-                <strong className="block text-[17px] font-normal tracking-[-0.01em]">{title}</strong>
-                <span className="mt-1 block text-[15px] leading-[1.55] font-light text-muted transition-colors duration-160 group-hover:text-[#c4c4c4]">
-                  {text}
-                </span>
+              <a href="#" className={cx("block border-t border-hair py-5 text-[17px] font-normal tracking-[-0.01em] text-muted transition-colors duration-160 hover:text-fg", k === GUIDES.length - 1 && "border-b")}>
+                {title}
               </a>
             </li>
           ))}

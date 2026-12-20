@@ -40,7 +40,11 @@
 }
 
 @layer base {
-  :root { --nav-h: 72px; }
+  :root {
+    --nav-h: 72px;
+    /* sensor grain: white pixels on about two in five of the tile, the rest clear */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 16 0 0 0 -8.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
   :focus-visible { outline: 1.5px solid var(--color-fg); outline-offset: 4px; border-radius: 6px; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   @media (prefers-reduced-motion: reduce) {
@@ -82,3 +86,30 @@
   mask-image: var(--fade), var(--clear);
   mask-composite: intersect;
 }
+
+/* Hero headline: it arrives as the same sensor grain as the backdrop, then one scan runs
+   down it and resolves it into solid type. The mask is two layers added together: a grain
+   tile that shows some of the pixels, and a gradient that shows all of them above the scan. */
+@utility clear-in {
+  --scan: linear-gradient(to bottom, #000 0 38%, transparent 62% 100%);
+  mask-image: var(--scan), var(--grain);
+  mask-size: 100% 260%, 160px 160px;
+  mask-repeat: no-repeat, repeat;
+  animation: grain-in 0.7s ease-out 0.15s both, clear-scan 1.8s cubic-bezier(0.45, 0, 0.25, 1) 0.8s both;
+  @media (prefers-reduced-motion: reduce) { mask-image: none; animation: none; }
+}
+@keyframes grain-in { from { opacity: 0; } }
+@keyframes clear-scan { from { mask-position: 0 100%, 0 0; } to { mask-position: 0 0, 0 0; } }
+
+/* Hero headline, under the cursor: a soft round patch of the type goes back to sensor grain,
+   the state it loaded from. Solid everywhere else. --mx and --my are set from JS; --lr is the
+   patch radius and grows from 0 when the pointer comes over the headline. */
+@property --lr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@utility lens {
+  --mx: 50%; --my: 50%;
+  mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lr) - 36px), #000 var(--lr)), var(--grain);
+  mask-size: 100% 100%, 160px 160px;
+  mask-repeat: no-repeat, repeat;
+  transition: --lr 0.5s var(--ease-brand);
+}
+

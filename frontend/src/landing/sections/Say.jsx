@@ -4,12 +4,12 @@ import { cx, prefersReducedMotion } from "../../theme";
 /* The sentence that lights up word by word as you scroll past it.
    Strings are split into words; the objects are the little picture chips. */
 const SENTENCE = [
-  "Every few days Sentinel-2 ", { chip: "sat" },
-  " photographs the ground you look after. ClearGround reads its light ", { chip: "spec" },
+  "Sentinel-2 ", { chip: "sat" },
+  " sees the ground. ClearGround reads its light ", { chip: "spec" },
   ", finds the water ", { chip: "wave" },
-  ", and names what is under it ", { chip: "homes" },
-  ". It all runs on the laptop in the field office ", { chip: "cores" },
-  ", so the list is ready before the first truck leaves.",
+  " and names what is under it ", { chip: "homes" },
+  ", on your laptop ", { chip: "cores" },
+  ".",
 ];
 
 // Flatten into spaces, words and chips; every word and chip is one token that lights up.
@@ -125,7 +125,7 @@ export default function Say() {
     <section
       ref={ref}
       aria-label="What ClearGround does"
-      className="h-[230vh] px-8 max-lg:h-[200vh] max-lg:px-5 motion-reduce:h-auto motion-reduce:pb-[180px] max-lg:motion-reduce:h-auto"
+      className="h-[190vh] px-8 max-lg:h-[170vh] max-lg:px-5 motion-reduce:h-auto motion-reduce:pb-[180px] max-lg:motion-reduce:h-auto"
     >
       <div className="sticky top-0 mx-auto grid h-screen max-w-[1200px] items-center motion-reduce:static motion-reduce:h-auto">
         <p className="mx-auto max-w-[1000px] indent-[2.6em] text-[clamp(28px,4.1vw,54px)] leading-[1.24] font-light tracking-[-0.035em] max-lg:indent-[1.4em]">

@@ -11,11 +11,11 @@ const BANDS = [
 const STATE = {
   before: {
     r: [0.12, 0.10, 0.12, 0.14, 0.16, 0.19, 0.21, 0.23, 0.24, 0.08, 0.02, 0.27, 0.22],
-    answer: "Home, dry.", next: "Nothing to do here.", hit: false,
+    answer: "Home, dry.", hit: false,
   },
   after: {
     r: [0.09, 0.07, 0.08, 0.05, 0.04, 0.03, 0.025, 0.02, 0.018, 0.01, 0.005, 0.01, 0.008],
-    answer: "Home, under water.", next: "On the list for the first crews.", hit: true,
+    answer: "Home, under water.", hit: true,
   },
 };
 const SCORES = [["Homes", 118], ["Roads", 23], ["Crops", -64], ["Forest", -101]];
@@ -91,7 +91,7 @@ function Scores() {
   );
 }
 
-function Row({ n, pass, last, title, text, fig, children, ...rest }) {
+function Row({ n, pass, last, title, fig, children, ...rest }) {
   return (
     <li
       {...rest}
@@ -106,7 +106,6 @@ function Row({ n, pass, last, title, text, fig, children, ...rest }) {
       </span>
       <div>
         {title && <h3 className="text-[17px] font-normal tracking-[-0.01em]">{title}</h3>}
-        {text && <p className="mt-1.5 max-w-[42ch] text-[14px] leading-[1.55] font-light text-pretty text-muted">{text}</p>}
         {children}
       </div>
       {fig && <div className="text-[12px] text-muted tabular-nums max-sm:[grid-column:2]">{fig}</div>}
@@ -161,8 +160,7 @@ export default function How() {
   return (
     <Section
       id="how"
-      title="Follow one square from orbit to answer."
-      intro="Every square on the map takes the same four steps. Here is one of them, a house on the low west bank, checked before and after the river rose."
+      title="One square, from orbit to answer."
     >
       <div ref={trace} className="surface grid grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] items-center gap-14 p-10 max-xl:grid-cols-1 max-xl:gap-10 max-xl:p-6">
         <figure>
@@ -174,7 +172,7 @@ export default function How() {
           />
           <figcaption className="mt-5 flex items-center justify-between gap-4 max-sm:flex-wrap">
             <div role="group" aria-label="Show the square" className="inline-flex gap-0.5 rounded-[10px] border border-white/16 p-[3px]">
-              {[["before", "Before the flood"], ["after", "After the flood"]].map(([t, label]) => (
+              {[["before", "Before"], ["after", "After"]].map(([t, label]) => (
                 <button
                   key={t}
                   type="button"
@@ -197,21 +195,14 @@ export default function How() {
         </figure>
 
         <ol>
-          <Row n={1} pass={pass === 0} title="Light from orbit"
-               text="Sentinel-2 measures 13 bands of light for the square. The two in white, green and near-infrared, matter most for water."
-               fig={<Spectrum s={S(0)} />} />
-          <Row n={2} pass={pass === 1} title="Physics finds the water"
-               text="Water swallows infrared light, so (green − infrared) ÷ (green + infrared) rises above zero only where there is water."
-               fig={<WaterRatio s={S(1)} />} />
-          <Row n={3} pass={pass === 2} title="The model names it"
-               text="A small 8-bit model reads the picture from before the flood, so the water cannot hide what was there."
-               fig={<Scores />} />
+          <Row n={1} pass={pass === 0} title="Light from orbit" fig={<Spectrum s={S(0)} />} />
+          <Row n={2} pass={pass === 1} title="Physics finds the water" fig={<WaterRatio s={S(1)} />} />
+          <Row n={3} pass={pass === 2} title="The model names it" fig={<Scores />} />
           <Row n={4} pass={pass === 3} last aria-live="polite">
             <div className="flex items-center gap-3.5 text-[30px] leading-[1.15] font-light tracking-[-0.03em] text-fg max-sm:text-[24px]">
               <i aria-hidden="true" className={cx("size-[22px] flex-none border-[1.5px] transition-colors duration-300", ans.hit ? "border-homes bg-homes" : "border-fg")} />
               <span>{ans.answer}</span>
             </div>
-            <p className="mt-2 min-h-[1.55em] max-w-[42ch] text-[14px] leading-[1.55] font-light text-pretty text-muted">{ans.next}</p>
           </Row>
         </ol>
       </div>

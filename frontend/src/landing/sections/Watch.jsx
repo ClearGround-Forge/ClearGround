@@ -66,11 +66,8 @@ function Globe() {
   );
 }
 
-const Caption = ({ title, children }) => (
-  <>
-    <h3 className="text-[20px] font-normal tracking-[-0.015em]">{title}</h3>
-    <p className="mt-2.5 max-w-[40ch] text-[15px] leading-[1.6] font-light text-pretty text-muted">{children}</p>
-  </>
+const Caption = ({ children }) => (
+  <h3 className="text-[20px] font-normal tracking-[-0.015em]">{children}</h3>
 );
 
 export default function Watch() {
@@ -78,7 +75,6 @@ export default function Watch() {
     <Section
       id="watch"
       title="Set it once. It checks every pass."
-      intro="Sentinel-2 photographs the same ground every five days. Tell ClearGround what to watch and who to tell, and it checks each new image for you."
     >
       <div className="grid grid-cols-2 gap-5 max-xl:grid-cols-1 max-xl:gap-14">
         <article className="flex flex-col">
@@ -112,12 +108,12 @@ export default function Watch() {
               </Rule>
             </ol>
           </div>
-          <Caption title="Rules in plain words.">Pick a place, a limit and the people to tell. No code and no mapping training needed.</Caption>
+          <Caption>Rules in plain words.</Caption>
         </article>
 
         <article className="flex flex-col">
           <Globe />
-          <Caption title="Anywhere Sentinel-2 flies.">It photographs all land between 56° south and 84° north, every five days, free for anyone to use.</Caption>
+          <Caption>Anywhere Sentinel-2 flies.</Caption>
         </article>
       </div>
     </Section>
