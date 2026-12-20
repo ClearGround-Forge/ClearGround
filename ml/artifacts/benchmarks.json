@@ -1,0 +1,23 @@
+{
+  "fp32": {
+    "size_mb": 44.72,
+    "p50_ms_batch64": 114.92,
+    "p50_ms_per_tile": 1.796,
+    "top1_acc": 0.9874,
+    "top1_acc_10class": 0.9841
+  },
+  "int8": {
+    "size_mb": 11.3,
+    "p50_ms_batch64": 70.56,
+    "p50_ms_per_tile": 1.103,
+    "top1_acc": 0.9856,
+    "top1_acc_10class": 0.9822
+  },
+  "speedup_x": 1.63,
+  "size_reduction_pct": 74.7,
+  "hardware": {
+    "ort_version": "1.32.0",
+    "provider": "CPUExecutionProvider",
+    "cpu_count": 4
+  }
+}
