@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  /* The site's own breakpoints. max-lg: means "860px and below", like the old CSS. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 521px;
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 641px;
+  --breakpoint-lg: 861px;
+  --breakpoint-xl: 961px;
+
+  --color-bg: #000;
+  --color-fg: #fff;
+  --color-muted: #8c8c8c;
+  --color-hair: rgb(255 255 255 / 0.09);
+  /* Colour only ever names a thing on the ground. Everything else stays black and white. */
+  --color-water: #5ea8f5;
+  --color-homes: #f4a24a;
+  --color-roads: #ee6e68;
+  --color-crops: #d8cc63;
+  --color-forest: #5dbf8b;
+
+  --font-sans: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: ease;
+
+  --animate-stream: stream 48s linear infinite;
+  --animate-sweep: sweep 9s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite;
+  --animate-pass: pass 3.2s linear infinite;
+  --animate-flow: flow 2.6s linear infinite;
+  --animate-core: core 2.4s steps(1) infinite;
+
+  @keyframes stream { from { transform: translateY(calc(var(--tile) * -1)); } to { transform: translateY(0); } }
+  @keyframes sweep { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(300%); } }
+  @keyframes pass { from { left: 0.2em; opacity: 0; } 15%, 85% { opacity: 1; } to { left: 1.95em; opacity: 0; } }
+  @keyframes flow { to { transform: translateX(-2em); } }
+  @keyframes core { 0% { background: transparent; } 40%, 100% { background: var(--color-fg); } }
+}
+
+@layer base {
+  :root { --nav-h: 72px; }
+  :focus-visible { outline: 1.5px solid var(--color-fg); outline-offset: 4px; border-radius: 6px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+}
+
+/* Panels that hold product views: soft light from above, a dot grid and sensor grain */
+@utility surface {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--color-hair); border-radius: 20px;
+  background: radial-gradient(110% 80% at 50% 0%, rgb(255 255 255 / 0.075), transparent 65%), rgb(255 255 255 / 0.022);
+  &::before {
+    content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background: radial-gradient(rgb(255 255 255 / 0.17) 1px, transparent 1.4px) 0 0 / 14px 14px;
+    mask-image: radial-gradient(closest-side, #000 20%, transparent);
+  }
+  &::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.14;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility glass {
+  background: rgb(18 18 18 / 0.82); border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 40px 80px -24px #000, inset 0 1px 0 rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(14px);
+}
+
+/* Hero backdrop: fades under the nav and toward the image, and keeps the copy on plain black.
+   --ey, --rx and --ry are set from JS to the hero copy's position. */
+@utility backdrop-mask {
+  --fade: linear-gradient(to bottom, rgb(0 0 0 / 0.25) 0, rgb(0 0 0 / 0.25) calc(var(--nav-h) * 0.6),
+          #000 calc(var(--nav-h) * 2), #000 40%, transparent 100%);
+  --clear: radial-gradient(var(--rx, 400px) var(--ry, 200px) at 50% var(--ey, 300px),
+          transparent 0, transparent 72%, #000 135%);
+  -webkit-mask-image: var(--fade), var(--clear);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade), var(--clear);
+  mask-composite: intersect;
+}
