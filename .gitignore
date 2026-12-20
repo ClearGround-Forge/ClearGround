@@ -1,7 +1,32 @@
-.venv/
+# Secrets
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
+*.pem
+*.key
+
+# Node
 node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.log
+*.tsbuildinfo
+.vercel/
+.wrangler/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
