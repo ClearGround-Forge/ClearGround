@@ -59,8 +59,7 @@ documentation is at `http://localhost:8000/docs`.
 In a second terminal:
 
 ```bash
-cd frontend
-npm install
+npm --prefix frontend install
 npm run dev
 ```
 
