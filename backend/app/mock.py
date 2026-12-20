@@ -81,7 +81,7 @@ def _tile(preset, row, col):
     cloud = round(0.55 + _rand(seed + "cloud") * 0.35, 3) if _rand(seed + "cloudy") > 0.92 else 0.0
     valid = round(1.0 - cloud, 3)
     cover = LAND_COVER[int(_rand(seed + "cover") * len(LAND_COVER)) % len(LAND_COVER)]
-    conf = round(0.55 + _rand(seed + "conf") * 0.44, 3)
+    conf = round(0.48 + _rand(seed + "conf") * 0.51, 3)
 
     centre_dist = math.hypot(row - ROWS / 2, col - COLS / 2) / (ROWS / 2)
     hazard_fraction = round(max(0.0, 0.85 - centre_dist) * (0.5 + _rand(seed + "hazard")), 3)
@@ -168,9 +168,9 @@ def predict(preset, model):
     live_tiles = len(features) - cloud_tiles
 
     if model == "int8":
-        total_ms = round(live_tiles * 10.7, 1)
+        total_ms = round(live_tiles * 1.103, 1)
     else:
-        total_ms = round(live_tiles * 28.91, 1)
+        total_ms = round(live_tiles * 1.796, 1)
 
     return {
         "preset_id": preset["id"],
@@ -202,7 +202,7 @@ def predict(preset, model):
                 "scene_cloud_pct": 0.0, "aoi_cloud_pct": 0.0, "processing_baseline": "05.09",
             },
             "thresholds": {"mndwi_gt": 0.0} if preset["hazard"] == "flood" else {"dnbr_gt": 0.27},
-            "valid_pixel_pct": 100.0,
+            "valid_pixel_pct": round(100.0 * live_tiles / len(features), 1),
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "cache_hit": False,
         },
@@ -213,10 +213,10 @@ def predict(preset, model):
                 "total_ms": total_ms,
                 "per_tile_ms": round(total_ms / live_tiles, 2) if live_tiles else 0.0,
             },
-            "fp32": {"size_mb": 44.6, "p50_ms_per_tile": 28.91, "p50_ms_batch64": 1850.0, "top1_acc": 0.961},
-            "int8": {"size_mb": 11.2, "p50_ms_per_tile": 10.7, "p50_ms_batch64": 685.0, "top1_acc": 0.958},
-            "speedup_x": 2.7,
-            "size_reduction_pct": 74.9,
+            "fp32": {"size_mb": 44.72, "p50_ms_per_tile": 1.796, "p50_ms_batch64": 114.92, "top1_acc": 0.9874},
+            "int8": {"size_mb": 11.3, "p50_ms_per_tile": 1.103, "p50_ms_batch64": 70.56, "top1_acc": 0.9856},
+            "speedup_x": 1.63,
+            "size_reduction_pct": 74.7,
             "hardware": {"cpu": "mock", "cores": 2, "ort_version": "mock", "threads": 2},
         },
         "timing": {"gis_ms": 0.0, "ml_ms": total_ms, "fusion_ms": 0.0, "total_ms": total_ms},
