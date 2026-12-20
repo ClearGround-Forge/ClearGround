@@ -40,7 +40,7 @@ def health():
         "status": "ok",
         "version": os.getenv("VERSION", "dev"),
         "mode": "mock" if MOCK_MODE else "live",
-        "models": {"fp32": True, "int8": True},
+        "models": {"fp32": MOCK_MODE, "int8": MOCK_MODE},
     }
 
 
@@ -69,6 +69,8 @@ def predict(body: PredictRequest):
         return error(404, "UNKNOWN_PRESET", "Preset not found")
     if body.hazard is not None and body.hazard != preset["hazard"]:
         return error(422, "VALIDATION_ERROR", "hazard does not match the preset")
+    if not MOCK_MODE:
+        return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
     return mock.predict(preset, body.model)
 
 
@@ -95,6 +97,8 @@ def chat(body: ChatRequest):
     if preset is None:
         return error(404, "UNKNOWN_PRESET", "Preset not found")
 
+    if not MOCK_MODE:
+        return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
     result = mock.predict(preset, body.model)
     brief = result["brief"]
     reply = brief["text"] + "."

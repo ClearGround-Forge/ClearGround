@@ -27,6 +27,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         bucket = self.hits[key]
         while bucket and bucket[0] <= now - WINDOW:
             bucket.popleft()
+        if not bucket and key[0] != "global":
+            del self.hits[key]
+            return False
         return len(bucket) >= limit
 
     async def dispatch(self, request, call_next):
@@ -42,6 +45,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         ):
             return JSONResponse(
                 status_code=429,
+                headers={"Retry-After": str(WINDOW)},
                 content={
                     "error": {
                         "code": "RATE_LIMITED",
