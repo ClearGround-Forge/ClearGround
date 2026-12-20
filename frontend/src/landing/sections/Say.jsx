@@ -1,136 +1,67 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import { cx, prefersReducedMotion } from "../../theme";
+import { useEffect, useRef, useState } from "react";
+import { cx } from "../../theme";
+import { createPassTile } from "../lib/passTile";
 
-/* The sentence that lights up word by word as you scroll past it.
-   Strings are split into words; the objects are the little picture chips. */
-const SENTENCE = [
-  "Every few days Sentinel-2 ", { chip: "sat" },
-  " photographs the ground you look after. ClearGround reads its light ", { chip: "spec" },
-  ", finds the water ", { chip: "wave" },
-  ", and names what is under it ", { chip: "homes" },
-  ". It all runs on the laptop in the field office ", { chip: "cores" },
-  ", so the list is ready before the first truck leaves.",
-];
-
-// Flatten into spaces, words and chips; every word and chip is one token that lights up.
-const PARTS = [];
-let TOKENS = 0;
-for (const piece of SENTENCE) {
-  if (typeof piece !== "string") { PARTS.push({ ...piece, i: TOKENS++ }); continue; }
-  for (const part of piece.split(/(\s+)/)) {
-    if (!part) continue;
-    PARTS.push(/^\s+$/.test(part) ? { space: part } : { word: part, i: TOKENS++ });
-  }
-}
-
-const SPEC = [0.45, 0.4, 0.5, 0.55, 0.6, 0.7, 0.75, 0.85, 0.8, 0.3, 0.2, 0.9, 0.7];
-
-const CHIP_BASE =
-  "inline-flex justify-center ml-[0.04em] indent-0 overflow-hidden rounded-full border " +
-  "[transition:opacity_400ms_ease,scale_500ms_var(--ease-brand)]";
-const CHIP_PLAIN = "h-[0.92em] align-[-0.1em] border-white/20 bg-white/6";
-
-function Chip({ kind, lit }) {
-  const state = lit ? "opacity-100 scale-100" : "opacity-30 scale-92";
-
-  switch (kind) {
-    case "sat": // a satellite crossing its dashed track
-      return (
-        <span aria-hidden="true" className={cx(CHIP_BASE, CHIP_PLAIN, state, "relative w-[2.3em] items-center gap-[0.12em] px-[0.26em]",
-          "before:absolute before:inset-x-[0.3em] before:top-1/2 before:border-t before:border-dashed before:border-white/35")}>
-          <i className={cx(
-            "absolute top-1/2 left-[0.3em] -mt-[0.08em] size-[0.16em] bg-fg",
-            "shadow-[-0.12em_0_0_-0.02em_rgb(255_255_255/0.6),0.12em_0_0_-0.02em_rgb(255_255_255/0.6)]",
-            lit && "motion-safe:animate-pass",
-          )} />
-        </span>
-      );
-    case "spec": // the 13 bands, the two that find water in white
-      return (
-        <span aria-hidden="true" className={cx(CHIP_BASE, CHIP_PLAIN, state, "w-[1.9em] items-end gap-[0.04em] px-[0.26em] pb-[0.2em]")}>
-          {SPEC.map((h, k) => (
-            <i key={k} className={cx("w-[0.07em]", k === 2 || k === 7 ? "bg-fg" : "bg-white/45")} style={{ height: `${h * 0.5}em` }} />
-          ))}
-        </span>
-      );
-    case "wave":
-      return (
-        <span aria-hidden="true" className={cx(CHIP_BASE, CHIP_PLAIN, state, "w-[2em] items-center gap-[0.12em] p-0")}>
-          <svg viewBox="0 0 64 20" preserveAspectRatio="none" className={cx("h-full w-[4em] flex-none", lit && "motion-safe:animate-flow")}>
-            <path d="M0 7q4-4 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0M0 13q4-4 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0" fill="none" strokeWidth="1.4" className="stroke-water" />
-          </svg>
-        </span>
-      );
-    case "homes":
-      return (
-        <span className={cx(CHIP_BASE, state,
-          "h-[2.7em] items-center gap-[0.6em] border-homes bg-homes pr-[1em] pl-[0.85em] align-[0.2em] text-[0.34em] font-normal tracking-[-0.01em] text-bg")}>
-          <i aria-hidden="true" className="size-[0.75em] bg-bg" />412 homes
-        </span>
-      );
-    case "cores": // four CPU cores filling up
-      return (
-        <span aria-hidden="true" className={cx(CHIP_BASE, CHIP_PLAIN, state, "items-center gap-[0.08em] px-[0.3em]")}>
-          {[0, 0.3, 0.6, 0.9].map((delay) => (
-            <i key={delay} className={cx("size-[0.2em] border border-white/55", lit && "bg-fg motion-safe:animate-core")}
-               style={{ animationDelay: `${delay}s` }} />
-          ))}
-        </span>
-      );
-  }
-}
-
-const Word = ({ text, lit }) => (
-  <span className={cx("whitespace-nowrap transition-colors duration-260", lit ? "text-fg" : "text-[#3b3b3b]")}>{text}</span>
-);
+// One line at a time while the section is pinned; the tile re-reads the same ground for each.
+const LINES = ["Sentinel-2 passes over.", "We find the water.", "And the homes under it."];
 
 export default function Say() {
   const ref = useRef(null);
-  const [litN, setLitN] = useState(0);
+  const canvas = useRef(null);
+  const tile = useRef(null);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const still = prefersReducedMotion();
+    tile.current = createPassTile(canvas.current);
+    return () => tile.current.destroy();
+  }, []);
+  useEffect(() => { tile.current?.show(step); }, [step]);
+
+  useEffect(() => {
     let tick = false;
-    const light = () => {
+    const read = () => {
       tick = false;
-      const r = ref.current.getBoundingClientRect();   // the sentence is pinned while this scrolls by
-      const p = still ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.3 - r.top) / (r.height - innerHeight * 0.9)));
-      setLitN(Math.round(p * TOKENS));
+      const r = ref.current.getBoundingClientRect();   // progress through the pinned stretch
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      setStep(Math.min(LINES.length - 1, Math.floor(p * LINES.length)));
     };
-    const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(light); } };
+    const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(read); } };
     addEventListener("scroll", onScroll, { passive: true });
-    light();
+    read();
     return () => removeEventListener("scroll", onScroll);
   }, []);
 
-  const out = [];
-  for (let k = 0; k < PARTS.length; k++) {
-    const part = PARTS[k];
-    if (part.space) { out.push(part.space); continue; }
-    if (part.word) { out.push(<Word key={k} text={part.word} lit={part.i < litN} />); continue; }
-    const chip = <Chip kind={part.chip} lit={part.i < litN} />;
-    const next = PARTS[k + 1];
-    if (next?.word && /^[,.]$/.test(next.word)) {
-      // keep a chip and the comma after it on the same line
-      out.push(
-        <span key={k} className="whitespace-nowrap">
-          {chip}<Word text={next.word} lit={next.i < litN} />
-        </span>,
-      );
-      k++;
-    } else out.push(<Fragment key={k}>{chip}</Fragment>);
-  }
-
   return (
-    <section
-      ref={ref}
-      aria-label="What ClearGround does"
-      className="h-[230vh] px-8 max-lg:h-[200vh] max-lg:px-5 motion-reduce:h-auto motion-reduce:pb-[180px] max-lg:motion-reduce:h-auto"
-    >
-      <div className="sticky top-0 mx-auto grid h-screen max-w-[1200px] items-center motion-reduce:static motion-reduce:h-auto">
-        <p className="mx-auto max-w-[1000px] indent-[2.6em] text-[clamp(28px,4.1vw,54px)] leading-[1.24] font-light tracking-[-0.035em] max-lg:indent-[1.4em]">
-          {out}
-        </p>
+    <section ref={ref} aria-label="What ClearGround does" className="h-[300vh] px-8 max-lg:px-5">
+      <div className="sticky top-0 mx-auto flex h-svh max-w-[1000px] items-center gap-16 max-lg:flex-col max-lg:justify-center max-lg:gap-10">
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label="A square of ground seen from orbit: first the raw image, then the flood water found in it, then the homes it reached."
+          className="block aspect-square w-[min(340px,70vw)] flex-none [image-rendering:pixelated]"
+        />
+
+        <div className="min-w-0 flex-1 max-lg:w-[min(340px,70vw)] max-lg:flex-none">
+          <div className="grid text-[clamp(30px,4.1vw,54px)] leading-[1.1] font-light tracking-[-0.035em] text-balance">
+            {LINES.map((line, k) => (
+              <p
+                key={k}
+                className={cx(
+                  "col-start-1 row-start-1 m-0 [transition:opacity_420ms_var(--ease-brand),translate_520ms_var(--ease-brand)] motion-reduce:transition-none",
+                  k === step ? "opacity-100" : k < step ? "-translate-y-3 opacity-0" : "translate-y-3 opacity-0",
+                )}
+              >
+                {line}
+              </p>
+            ))}
+          </div>
+
+          <div aria-hidden="true" className="mt-10 flex gap-2">
+            {LINES.map((_, k) => (
+              <i key={k} className={cx("h-px w-6 transition-colors duration-300", k <= step ? "bg-fg" : "bg-white/20")} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

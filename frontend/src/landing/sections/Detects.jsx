@@ -10,12 +10,7 @@ const CHOICES = [
   { k: "crops", label: "1,240 ha of crops", underline: "decoration-crops" },
   { k: "forest", label: "and 96 ha of forest.", underline: "decoration-forest" },
 ];
-const TEXT = {
-  homes: ["home squares", "Check these first for people who could not leave."],
-  roads: ["road squares", "These stretches are cut. Plan the way in around them."],
-  crops: ["field squares", "Flooded farmland, ready for damage and aid reports."],
-  forest: ["forest squares", "Watch for debris and fallen trees moving downstream."],
-};
+const NOUN = { homes: "home squares", roads: "road squares", crops: "field squares", forest: "forest squares" };
 
 export default function Detects() {
   const [key, setKey] = useState("homes");
@@ -30,13 +25,12 @@ export default function Detects() {
   useEffect(() => { map.current?.choose(key); }, [key]);
 
   const { all, hit } = TALLY[key];
-  const [noun, advice] = TEXT[key];
+  const noun = NOUN[key];
 
   return (
     <Section
       id="detects"
       title="It tells you what got hit."
-      intro="Most disaster maps stop at an outline. ClearGround labels every 10-metre square inside it as homes, roads, crops or forest, so you know where to go first."
     >
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,500px)] items-center gap-16 max-lg:grid-cols-1 max-lg:gap-10">
         <ul aria-label="Choose what to show on the map" className="text-[clamp(30px,3.8vw,48px)] leading-[1.16] font-light tracking-[-0.035em] tabular-nums">
@@ -71,12 +65,12 @@ export default function Detects() {
             className="block aspect-[60/40] w-full"
           />
           <figcaption className="mt-[22px] text-[15px] leading-[1.55] font-light">
-            <p aria-live="polite" className="min-h-[3.1em]">
-              {hit} of {all} {noun} here are under water. <span className="text-muted">{advice}</span>
+            <p aria-live="polite">
+              {hit} of {all} {noun} under water.
             </p>
             <p className="mt-3.5 flex items-center gap-2.5 text-[13px] text-muted">
               <span aria-hidden="true" className="h-[5px] flex-none border border-t-0 border-white/50" style={{ width: pitch * 10 }} />
-              100 m. Each square is one Sentinel-2 pixel.
+              100 m
             </p>
           </figcaption>
         </figure>

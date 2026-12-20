@@ -9,6 +9,7 @@ const SWATHS = [ // x at mid-height and half-width as a share of width, strength
   { x: 0.86, w: 0.060, a: 0.65 },
 ];
 const LEAN = 12 * Math.PI / 180;
+const FLOOD = 0.64;                       // flood noise above this is under water
 export const TILE = 960;                  // multiple of both noise scales, so it loops
 
 function rng(seed) {
@@ -55,6 +56,19 @@ function paintTile(iw, W, cos) {
         if (v > p) p = v;
       }
       if (p <= 0.004) continue;
+      // flooded patches: calm water sends the radar nothing back, so the grain goes quiet
+      const wet = noise(x / 120, y / 120, TILE / 120) * 0.75 + noise(x / 40, y / 40, TILE / 40) * 0.25;
+      const edge = wet - FLOOD + (rand() - 0.5) * 0.03;
+      if (edge > 0.025) {                                   // open water: faint, nearly empty
+        if (rand() < p * 0.04) px[y * iw + x] = (((30 + rand() * 40) & 255) << 24) | 0xffffff;
+        continue;
+      }
+      if (edge > 0) {                                       // shoreline: a touch denser
+        let alpha = p * 34;
+        if (rand() < p * 1.1) alpha = 70 + rand() * 140;
+        px[y * iw + x] = ((alpha & 255) << 24) | 0xffffff;
+        continue;
+      }
       let alpha = p * 26;                                   // faint body
       if (rand() < p * p * 0.9) alpha = 50 + rand() * 120;   // grain dot
       px[y * iw + x] = ((alpha & 255) << 24) | 0xffffff;
