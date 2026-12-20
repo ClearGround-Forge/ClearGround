@@ -1,0 +1,6 @@
+{
+  "reply": "Prioritize the 0.31 km² of affected Residential zones first (1 high-priority tile), followed by 0.24 km² of Annual Crop (Medium Priority). Note that 0.41 km² is cloud-masked and not assessed.",
+  "provider": "mock",
+  "grounded_on": "thessaly_flood_2023",
+  "fallback": false
+}
