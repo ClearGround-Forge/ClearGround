@@ -11,8 +11,7 @@ REQUIRED_ASSETS = ("scl", "blue", "green", "red", "nir")
 
 logger = logging.getLogger(__name__)
 
-# Errores esperados en red/STAC/payload; se dejan pasar bugs de programación
-# (p. ej. NameError, AttributeError o AssertionError) para que no queden mudos.
+
 EXPECTED_STAC_ERRORS = (
     TimeoutError,
     ConnectionError,
