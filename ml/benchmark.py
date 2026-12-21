@@ -22,14 +22,17 @@ from .inference import (
 
 
 def _time_batch(session: ort.InferenceSession, batch_size: int, warmup_runs: int, timed_runs: int) -> dict[str, float]:
+    # Warm-up runs initialize the session and avoid counting one-time CPU/JIT overhead.
     input_name = session.get_inputs()[0].name
     output_name = session.get_outputs()[0].name
     rng = np.random.default_rng(42)
+    # Synthetic RGB tiles use the same tensor shape as real 64x64 inference inputs.
     x = rng.standard_normal((batch_size, 3, 64, 64), dtype=np.float32)
 
     for _ in range(warmup_runs):
         session.run([output_name], {input_name: x})
 
+    # Record each full session.run call in milliseconds, then report percentile latency.
     times_ms: list[float] = []
     for _ in range(timed_runs):
         t0 = time.perf_counter()
@@ -48,6 +51,7 @@ def run_benchmark(warmup_runs: int = 10, timed_runs: int = 50) -> dict:
         existing_path = resolve_benchmarks_path()
         existing = json.loads(existing_path.read_text(encoding="utf-8"))
     except (ModelError, OSError, json.JSONDecodeError):
+        # Accuracy values are collected separately, so benchmark-only runs start safely with zeroes.
         existing = {}
 
     results: dict[str, dict] = {}
@@ -57,6 +61,7 @@ def run_benchmark(warmup_runs: int = 10, timed_runs: int = 50) -> dict:
         size_mb = round(model_path.stat().st_size / 1_000_000, 2)
         session = _get_session(m)
 
+        # Batch 64 is the production-oriented throughput case; batch 1 shows single-tile latency.
         b64 = _time_batch(session, batch_size=64, warmup_runs=warmup_runs, timed_runs=timed_runs)
         b1 = _time_batch(session, batch_size=1, warmup_runs=warmup_runs, timed_runs=timed_runs)
 
@@ -68,6 +73,7 @@ def run_benchmark(warmup_runs: int = 10, timed_runs: int = 50) -> dict:
             "p50_ms_batch1": b1["p50_ms"],
             "p95_ms_batch1": b1["p95_ms"],
             "p50_ms_per_tile": round(b64["p50_ms"] / 64.0, 3),
+            # Preserve accuracy metadata from the existing benchmark file when refreshing timings.
             "top1_acc": float(prev.get("top1_acc", 0.0)),
             "top1_acc_10class": float(prev.get("top1_acc_10class", 0.0)),
         }

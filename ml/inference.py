@@ -40,6 +40,7 @@ CLASSES: tuple[str, ...] = (
     "River",
 )
 
+# EuroSAT training has 10 classes, but the public API exposes 7 merged land-cover categories.
 FOLD_MAP: dict[str, str] = {
     "Residential": "Residential",
     "Industrial": "Industrial",
@@ -56,12 +57,14 @@ FOLD_MAP: dict[str, str] = {
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 3, 1, 1)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 3, 1, 1)
 
+# The primary filename is preferred; the legacy filename keeps existing installations compatible.
 MODEL_FILENAMES: dict[ModelName, tuple[str, ...]] = {
     "fp32": ("model_fp32.onnx", "fp32.onnx"),
     "int8": ("model_int8.onnx", "int8.onnx"),
 }
 
 _DEFAULT_ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+# Cache by model variant and resolved artifact path so different deployments can coexist safely.
 _SESSIONS: dict[tuple[ModelName, str], ort.InferenceSession] = {}
 _SESSION_LOCK = threading.Lock()
 
@@ -135,6 +138,7 @@ def _get_session(model: ModelName) -> ort.InferenceSession:
     if session is not None:
         return session
 
+    # The lock prevents duplicate ORT sessions when the API receives concurrent first requests.
     with _SESSION_LOCK:
         session = _SESSIONS.get(cache_key)
         if session is not None:
@@ -147,7 +151,6 @@ def _get_session(model: ModelName) -> ort.InferenceSession:
         opts.intra_op_num_threads = int(threads_env) if threads_env else (os.cpu_count() or 1)
         opts.inter_op_num_threads = 1
         opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
-
 
         try:
             session = ort.InferenceSession(
@@ -172,15 +175,18 @@ def preprocess_tiles(tiles_rgb: np.ndarray) -> np.ndarray:
         return np.empty((0, 3, 64, 64), dtype=np.float32)
 
     x = arr.astype(np.float32, copy=False)
+    # Integer pixels use the 0-255 convention; already-scaled floats remain in 0-1 range.
     if np.issubdtype(arr.dtype, np.integer) or float(np.nanmax(x)) > 1.5:
         x = x / 255.0
 
+    # ONNX ResNet-18 expects NCHW layout and ImageNet normalization.
     x = np.transpose(x, (0, 3, 1, 2))
     x = (x - IMAGENET_MEAN) / IMAGENET_STD
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
 def _softmax(logits: np.ndarray) -> np.ndarray:
+    # Subtracting the row maximum keeps the exponential calculation numerically stable.
     shifted = logits - np.max(logits, axis=-1, keepdims=True)
     exp = np.exp(shifted)
     return exp / np.sum(exp, axis=-1, keepdims=True)
@@ -203,6 +209,7 @@ def classify_tiles(
 
     n_tiles = int(arr.shape[0])
     if n_tiles == 0:
+        # Return the same structured result with empty arrays instead of loading an ONNX session.
         return ClassifyResult(
             labels=[],
             confidences=np.empty((0,), dtype=np.float32),
@@ -223,6 +230,7 @@ def classify_tiles(
     total_sec = 0.0
 
     try:
+        # Chunk large requests to bound memory usage and avoid changing batch-size behavior.
         for start in range(0, n_tiles, batch_size):
             batch = inputs[start : start + batch_size]
             t0 = time.perf_counter()
@@ -234,8 +242,10 @@ def classify_tiles(
 
     logits10 = np.concatenate(logit_chunks, axis=0)
     probs10 = _softmax(logits10)
+    # Matrix multiplication folds EuroSAT's 10 classes into the public 7-class API contract.
     probs7 = (probs10 @ _FOLD_MATRIX).astype(np.float32, copy=False)
 
+    # Each row's largest seven-class probability determines both label and confidence.
     top_idx = np.argmax(probs7, axis=1)
     confidences = probs7[np.arange(n_tiles), top_idx].astype(np.float32, copy=False)
     labels = [CLASSES[int(i)] for i in top_idx]
