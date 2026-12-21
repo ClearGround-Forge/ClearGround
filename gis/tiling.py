@@ -24,7 +24,7 @@ def pixel_area_km2_from_utm(pixel_size_x_m: float, pixel_size_y_m: float) -> flo
     return (pixel_size_x_m * pixel_size_y_m) / 1_000_000.0
 
 
-def generate_tiles(height: int, width: int, tile_size: int = 256) -> list[TileBox]:
+def generate_tiles(height: int, width: int, tile_size: int = 64) -> list[TileBox]:
     if height <= 0 or width <= 0 or tile_size <= 0:
         raise ValueError("Dimensions and tile_size must be positive.")
     tiles: list[TileBox] = []
