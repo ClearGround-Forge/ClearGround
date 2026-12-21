@@ -1,107 +1,125 @@
 import { useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
+import { Ghost } from "../../components/Buttons";
+import { COLS, FLOODED, ROWS, SQUARES } from "../lib/wordMap";
 import { cx, onView, prefersReducedMotion } from "../../theme";
 
-const K = {
-  water: "text-water", homes: "text-homes", roads: "text-roads", crops: "text-crops", forest: "text-forest",
-};
-const B = ({ k, children }) => <b className={cx("[font-weight:inherit]", K[k])}>{children}</b>;
-
-// The example run: commands are white with a $ prompt, output is grey
-const LINES = [
-  { cmd: "pip install clearground" },
-  { cmd: "clearground fetch valley.geojson --dates 2026-10-28 2026-11-02" },
-  { cmd: "clearground map --event flood" },
-  { out: "  Reading 2 Sentinel-2 images ......... done" },
-  { out: <>  Finding water ....................... <B k="water">3.1 km² under water</B></> },
-  { out: "  Naming what is under it ............. done in 24 s, 8 CPU cores" },
-  { out: " " },
-  { res: <>  <B k="homes">Homes</B> 412    <B k="roads">Roads</B> 18 km    <B k="crops">Crops</B> 1,240 ha    <B k="forest">Forest</B> 96 ha</> },
-  { out: "  Saved valley-flood.geojson and valley-flood.tif" },
+// What you type, said big, then the rest of the line
+const COMMANDS = [
+  ["git clone", "https://github.com/ClearGround-Forge/ClearGround"],
+  ["npm install", "--prefix ClearGround/frontend"],
+  ["npm run dev", "--prefix ClearGround/frontend -- --open /dashboard.html"],
 ];
+const TYPE_MS = 420, ROW_MS = 55;
 
-const GUIDES = ["Quickstart", "Picking dates", "Floods, fires and storms", "Reading the results", "Accuracy and limits"];
-
-function Terminal() {
-  const pre = useRef(null);
-  const [visible, setVisible] = useState(() => (prefersReducedMotion() ? LINES.length : 0));
-  const [copyLabel, setCopyLabel] = useState("Copy commands");
-  const copyTimer = useRef(0);
-
-  // The example run plays once, line by line, when it comes into view
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const timers = [];
-    const stop = onView(pre.current, () => {
-      let at = 250;
-      LINES.forEach((l, k) => {
-        timers.push(setTimeout(() => setVisible((v) => Math.max(v, k + 1)), at));
-        at += l.cmd ? 420 : 200;
-      });
-    }, 0.5);
-    return () => { stop(); timers.forEach(clearTimeout); clearTimeout(copyTimer.current); };
-  }, []);
+function Command({ head, rest, ran }) {
+  const [label, setLabel] = useState("Copy");
+  const code = useRef(null), timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = async () => {
-    const text = LINES.filter((l) => l.cmd).map((l) => l.cmd).join("\n");
-    try { await navigator.clipboard.writeText(text); setCopyLabel("Copied"); }
-    catch { setCopyLabel("Select the text to copy"); }
-    clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopyLabel("Copy commands"), 1800);
+    try { await navigator.clipboard.writeText(`${head} ${rest}`); setLabel("Copied"); }
+    catch { getSelection().selectAllChildren(code.current); setLabel("Selected"); }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLabel("Copy"), 1800);
   };
 
   return (
-    <div className="surface p-7 max-lg:p-4">
-      <div className="glass overflow-hidden rounded-2xl">
-        <div className="flex h-[46px] items-center justify-between border-b border-hair pr-2 pl-[18px] text-[13px] text-muted">
-          <span>Example run, valley flood</span>
-          <button
-            type="button"
-            onClick={copy}
-            className="h-[30px] cursor-pointer rounded-[7px] border border-white/16 px-3 text-[13px] leading-none text-fg [transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-white/50 active:scale-97"
-          >
-            {copyLabel}
-          </button>
-        </div>
-        <pre ref={pre} className="overflow-x-auto px-5 pt-[22px] pb-[26px] font-mono text-[13px] leading-[1.8] text-muted max-lg:px-4 max-lg:pt-[18px] max-lg:pb-[22px] max-lg:text-[12px]">
-          <code>
-            {LINES.map((l, k) => (
-              <span
-                key={k}
-                className={cx(
-                  "block min-h-[1.8em] transition-opacity duration-260",
-                  k >= visible && "opacity-0",
-                  l.cmd && "text-fg before:text-muted before:content-['$_']",
-                  l.res && "text-fg",
-                )}
-              >
-                {l.cmd ?? l.res ?? l.out}
-              </span>
-            ))}
-          </code>
-        </pre>
-      </div>
-    </div>
+    <li className={cx("flex items-baseline gap-8 transition-opacity duration-500 max-lg:gap-4", !ran && "opacity-20")}>
+      <code ref={code} className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-5 gap-y-1 font-sans">
+        <span className="text-[clamp(38px,5.4vw,72px)] leading-[1.12] font-light tracking-[-0.045em] whitespace-nowrap">{head}</span>{" "}
+        <span className="min-w-0 font-mono text-[14px] leading-[1.6] text-muted [overflow-wrap:anywhere] max-lg:basis-full max-sm:text-[12px]">
+          {rest.split(" ").map((part, k) => <span key={k}>{k > 0 && " "}<span className={part.startsWith("-") ? "whitespace-nowrap" : undefined}>{part}</span></span>)}
+        </span>
+      </code>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={label === "Copy" ? `Copy ${head} command` : label}
+        className="-my-3 min-h-11 w-[68px] flex-none cursor-pointer text-right text-[15px] text-muted transition-colors duration-160 hover:text-fg"
+      >
+        <span aria-live="polite">{label}</span>
+      </button>
+    </li>
   );
 }
 
 export default function Docs() {
+  const [still] = useState(prefersReducedMotion);
+  const [ran, setRan] = useState(still ? COMMANDS.length : 0);
+  const [printed, setPrinted] = useState(still ? ROWS.length : 0);
+  const [at, setAt] = useState(null);            // the square under the pointer, as [row, col]
+  const list = useRef(null), map = useRef(null);
+
+  // The commands run one after another; the map prints under them once it is on screen too.
+  // Someone who lands on the map without passing the commands gets it straight away.
+  useEffect(() => {
+    if (still) return;
+    const timers = [], after = (ms, fn) => timers.push(setTimeout(fn, ms));
+    let listed = false, seen = false, started = false;
+    const print = () => {
+      if (!listed || !seen || started) return;
+      started = true;
+      ROWS.forEach((_, r) => after(r * ROW_MS, () => setPrinted(r + 1)));
+    };
+    const stops = [
+      onView(list.current, () => {
+        COMMANDS.forEach((_, k) => after(200 + k * TYPE_MS, () => setRan(k + 1)));
+        after(200 + COMMANDS.length * TYPE_MS, () => { listed = true; print(); });
+      }, 0.6),
+      onView(map.current, () => {
+        seen = true;
+        if (list.current.getBoundingClientRect().top < 0) { listed = true; setRan(COMMANDS.length); }
+        print();
+      }, 0.2),
+    ];
+    return () => { stops.forEach((stop) => stop()); timers.forEach(clearTimeout); };
+  }, [still]);
+
+  const point = (e) => {
+    const s = e.target.dataset?.at;
+    setAt(s ? s.split(",").map(Number) : null);
+  };
+
   return (
-    <Section
-      id="docs"
-      title="Your first map in three commands."
-    >
-      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-16 max-lg:grid-cols-1 max-lg:gap-12">
-        <Terminal />
-        <ul>
-          {GUIDES.map((title, k) => (
-            <li key={title}>
-              <a href="#" className={cx("block border-t border-hair py-5 text-[17px] font-normal tracking-[-0.01em] text-muted transition-colors duration-160 hover:text-fg", k === GUIDES.length - 1 && "border-b")}>
-                {title}
-              </a>
-            </li>
-          ))}
-        </ul>
+    <Section id="docs" title="Your first map in three commands.">
+      <ol ref={list} className="grid gap-3 max-lg:gap-6">
+        {COMMANDS.map(([head, rest], k) => <Command key={head} head={head} rest={rest} ran={k < ran} />)}
+      </ol>
+
+      <div
+        ref={map}
+        role="img"
+        aria-label={`The Thessaly flood demo written as words: ${SQUARES} squares, each named by its land type, with the ${FLOODED} flooded ones lit up.`}
+        onPointerOver={point}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
+        className="mt-16 grid xl:-ml-1.5 text-[clamp(10px,1.05vw,13px)] leading-[26px] text-white/32 max-xl:max-w-[560px] max-xl:text-[clamp(11px,3.2vw,16px)] max-xl:leading-none max-lg:mt-14"
+        style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
+      >
+        {ROWS.map((row, r) => row.map(({ word, color }, c) => (
+          <span
+            key={`${r},${c}`}
+            data-at={`${r},${c}`}
+            style={{ color }}
+            className={cx(
+              "cursor-default xl:pl-1.5 max-xl:grid max-xl:aspect-square max-xl:place-items-center",
+              r >= printed && "invisible",
+              at && at[0] === r && at[1] === c && "bg-fg !text-bg",
+            )}
+          >
+            <span className="pointer-events-none xl:hidden">{word === "cloud" ? "?" : word[0]}</span>
+            <span className="pointer-events-none max-xl:hidden">{word}</span>
+          </span>
+        )))}
+      </div>
+
+      <div className="mt-10 flex items-start justify-between gap-x-10 gap-y-7 max-md:flex-col">
+        <p className="max-w-[46ch] text-pretty text-[17px] leading-[1.55] font-light text-muted">
+          {at
+            ? <span className="text-fg">{ROWS[at[0]][at[1]].says}</span>
+            : <>This is the Thessaly flood demo, one <span className="xl:hidden">letter</span><span className="max-xl:hidden">word</span> for each 640-metre square. The bright ones are flooded.</>}
+        </p>
+        <Ghost href={`${import.meta.env.BASE_URL}dashboard.html#map`} className="flex-none">Try the demo here</Ghost>
       </div>
     </Section>
   );

@@ -1,121 +1,93 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
-import { mountGlobe } from "../lib/globe";
-import { cx, prefersReducedMotion } from "../../theme";
+import { FLOOD_PASS, MONTH_STARTS, mountRiverYear, PASSES, YEAR } from "../lib/riverYear";
+import { cx, onView, prefersReducedMotion } from "../../theme";
 
-const Icon = ({ children }) => (
-  <span aria-hidden="true" className="mt-px grid size-[31px] place-items-center self-start rounded-[9px] border border-white/20 bg-black">
-    <svg viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="1.3" className="size-[15px]">{children}</svg>
-  </span>
-);
-
-function Tag({ solid, children }) {
-  return (
-    <span className={cx(
-      "inline-flex h-[34px] items-center gap-2 rounded-[9px] border px-3 max-xs:h-[30px] max-xs:px-[9px]",
-      solid ? "relative border-fg bg-fg text-bg" : "border-white/12 bg-white/8",
-    )}>
-      {children}
-    </span>
-  );
-}
-
-const Initials = ({ solid, children }) => (
-  <b className={cx("grid size-[22px] place-items-center rounded-md text-[10px] font-medium", solid ? "bg-black/12" : "bg-white/16")}>
-    {children}
-  </b>
-);
-
-const Said = ({ children }) => <span className="text-muted">{children}</span>;
-
-function Rule({ icon, children }) {
-  return (
-    <li className="relative grid grid-cols-[35px_1fr] items-center gap-x-2.5">
-      <Icon>{icon}</Icon>
-      <span className="flex flex-wrap items-center gap-2">{children}</span>
-    </li>
-  );
-}
-
-function Pin({ className, color, place, value }) {
-  return (
-    <div
-      className={cx(
-        "glass absolute flex items-center gap-2.5 rounded-[9px] py-[7px] pr-[11px] pl-[9px] text-[12px] leading-[1.3] whitespace-nowrap max-xs:text-[11px]",
-        "before:size-[7px] before:flex-none before:bg-(--c)",
-        className,
-      )}
-      style={{ "--c": color }}
-    >
-      <span className="text-muted">{place}</span>
-      <b className="ml-1.5 font-normal tabular-nums">{value}</b>
-    </div>
-  );
-}
-
-function Globe() {
-  const stage = useRef(null), canvas = useRef(null);
-  useEffect(() => mountGlobe(stage.current, canvas.current, { still: prefersReducedMotion() }), []);
-  return (
-    <div ref={stage} className="surface mb-[26px] h-[440px] p-0 max-xl:h-[400px]">
-      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
-      <Pin className="top-[26%] left-[52%] max-xs:left-[40%]" color="var(--color-homes)" place="Lower valley, flood" value="412 homes" />
-      <Pin className="top-1/2 left-[14%] max-xs:left-[6%]" color="var(--color-forest)" place="North ridge, fire" value="2,300 ha" />
-      <Pin className="top-[70%] left-[46%] max-xs:left-[30%]" color="var(--color-roads)" place="Coast road, storm" value="9 km" />
-    </div>
-  );
-}
-
-const Caption = ({ children }) => (
-  <h3 className="text-[20px] font-normal tracking-[-0.015em]">{children}</h3>
-);
+const LABEL_W = 210;   // room the reading needs beside its line
 
 export default function Watch() {
-  return (
-    <Section
-      id="watch"
-      title="Set it once. It checks every pass."
-    >
-      <div className="grid grid-cols-2 gap-5 max-xl:grid-cols-1 max-xl:gap-14">
-        <article className="flex flex-col">
-          <div className="surface mb-[26px] grid h-[440px] place-items-center p-8 text-[14px] max-xl:h-[400px] max-xs:px-4 max-xs:py-6 max-xs:text-[13px]">
-            <ol aria-label="Example rule" className="relative grid gap-[18px] before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-white/20">
-              <Rule icon={<><rect x="2" y="2" width="12" height="12" rx="2" /><path d="M2 10.5 6 7l3 3 2-2 3 3" /></>}>
-                <Said>When a new image of</Said><Tag>Lower valley</Tag><Said>arrives</Said>
-              </Rule>
-              <Rule icon={<path className="stroke-water" d="M1.5 6q1.6-1.6 3.25 0t3.25 0 3.25 0 3.25 0M1.5 10.5q1.6-1.6 3.25 0t3.25 0 3.25 0 3.25 0" />}>
-                <Said>and the water reaches more than</Said>
-                <Tag>50 homes <span className="text-[13px] text-muted">×</span></Tag>
-              </Rule>
-              <Rule icon={<path d="M2 8h11M9 4l4 4-4 4" />}>
-                <Said>send the map to</Said>
-                <Tag><Initials>CP</Initials>Civil protection</Tag>
-                <span className="text-muted">+</span>
-                <Tag solid>
-                  <Initials solid>FS</Initials>Fire service
-                  <span aria-hidden="true" className="pointer-events-none absolute top-[64%] left-[18%] z-2">
-                    <svg viewBox="0 0 18 18" className="block size-[18px] drop-shadow-[0_2px_4px_#000]">
-                      <path d="M2 1.5v13l3.6-3.4 2.6 5.4 2.2-1-2.6-5.3 5-.3Z" fill="#fff" stroke="#000" strokeWidth="1" />
-                    </svg>
-                    <span className="mt-1 ml-3.5 inline-block rounded-[7px] bg-fg px-[9px] py-1 text-[12px] font-medium whitespace-nowrap text-bg max-xs:hidden">
-                      Duty officer
-                    </span>
-                  </span>
-                </Tag>
-              </Rule>
-              <Rule icon={<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5" />}>
-                <Said>then check again on the</Said><Tag>Next pass</Tag>
-              </Rule>
-            </ol>
-          </div>
-          <Caption>Rules in plain words.</Caption>
-        </article>
+  const [still] = useState(prefersReducedMotion);
+  const [playing, setPlaying] = useState(still);
+  const [picked, setPicked] = useState(FLOOD_PASS);   // the pass that stays chosen
+  const [hover, setHover] = useState(null);           // the pass under the mouse, or the one playing
+  const [width, setWidth] = useState(0);
+  const strip = useRef(null), canvas = useRef(null), year = useRef(null);
+  const k = hover ?? picked;
+  const pass = YEAR[k], x = ((k + 0.5) / PASSES) * width;
 
-        <article className="flex flex-col">
-          <Globe />
-          <Caption>Anywhere Sentinel-2 flies.</Caption>
-        </article>
+  useEffect(() => {
+    year.current = mountRiverYear(canvas.current, { still, onPass: setHover });
+    const stopView = onView(canvas.current, () => { setPlaying(true); year.current.play(); }, 0.5);
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
+    ro.observe(strip.current);
+    return () => { stopView(); ro.disconnect(); year.current.destroy(); };
+  }, [still]);
+
+  const passAt = (e) => {
+    const r = strip.current.getBoundingClientRect();
+    return Math.min(PASSES - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * PASSES)));
+  };
+  const point = (e) => {
+    const to = passAt(e);
+    if (e.pointerType === "mouse" && !e.buttons) setHover(to);
+    else { setHover(null); setPicked(to); }
+    year.current.read(to);
+  };
+  const leave = (e) => {
+    if (e.pointerType !== "mouse" || hover === null) return;
+    setHover(null);
+    year.current.read(picked);
+  };
+
+  return (
+    <Section id="watch" title="Set it once. It checks every pass." wide>
+      {/* the reading, standing on the stripe it describes */}
+      <div aria-hidden="true" className={cx("relative h-[92px] overflow-x-clip transition-opacity duration-300", !playing && "opacity-0")}>
+        <div
+          className={cx("absolute inset-y-0 left-0 whitespace-nowrap", x > width - LABEL_W ? "-ml-px border-r pr-4 text-right" : "border-l pl-4")}
+          style={{ transform: `translateX(${x}px)${x > width - LABEL_W ? " translateX(-100%)" : ""}` }}
+        >
+          <p className="text-[28px] leading-[32px] font-light tracking-[-0.035em] tabular-nums max-sm:text-[24px]">{pass.date}</p>
+          <p className="mt-1 text-[15px] leading-[1.5] text-muted">
+            {pass.homes && <span className="mr-2 inline-block size-2.5 bg-homes" />}
+            {pass.says}
+          </p>
+        </div>
       </div>
+
+      <div
+        ref={strip}
+        onPointerDown={point}
+        onPointerMove={(e) => (e.pointerType === "mouse" || e.buttons) && point(e)}
+        onPointerLeave={leave}
+        className="relative cursor-ew-resize touch-pan-y select-none has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-fg"
+      >
+        <canvas ref={canvas} aria-hidden="true" className="block h-[clamp(320px,28vw,520px)] w-full" />
+        <input
+          type="range"
+          min={0}
+          max={PASSES - 1}
+          value={picked}
+          onChange={(e) => { const to = Number(e.target.value); setHover(null); setPicked(to); year.current.read(to); }}
+          aria-label="Satellite pass over an example river valley"
+          aria-valuetext={`${YEAR[picked].date}. ${YEAR[picked].says}`}
+          className="pointer-events-none absolute inset-0 size-full opacity-0"
+        />
+      </div>
+
+      <div aria-hidden="true" className="relative h-10 text-[13px] text-muted">
+        {MONTH_STARTS.map(([name, at], m) => (
+          <span key={name} className={cx("absolute top-3 pl-2 max-lg:pl-1", m % 3 && "max-lg:hidden")} style={{ left: `${at * 100}%` }}>
+            {name}
+          </span>
+        ))}
+      </div>
+
+      <p className="mx-auto mt-8 max-w-[1200px] px-8 max-lg:px-5">
+        <span className="block max-w-[46ch] text-pretty text-[17px] leading-[1.55] font-light text-muted">
+          One example valley over a year. Each stripe is a satellite pass, about five days after the last. Cloudy ones are marked, never guessed.
+        </span>
+      </p>
     </Section>
   );
 }

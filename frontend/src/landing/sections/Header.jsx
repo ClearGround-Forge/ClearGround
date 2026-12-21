@@ -6,34 +6,31 @@ import { cx } from "../../theme";
 export const NAV = [
   ["#detects", "What it detects"],
   ["#how", "How it works"],
+  ["#watch", "Every pass"],
   ["#docs", "Docs"],
 ];
+const MAP = `${import.meta.env.BASE_URL}dashboard.html#map`;
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(null);
 
-  // Border once the page moves; the nav follows the section on screen
+  // The bar turns solid once the page moves, and the section on screen turns white
   useEffect(() => {
-    let ticking = false;
-    const spy = () => {
-      ticking = false;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
       setScrolled(scrollY > 4);
-      const mid = innerHeight * 0.45;
-      let hit = null;
-      for (const [href] of NAV) {               // the last section whose top has passed the middle
-        if (document.querySelector(href).getBoundingClientRect().top <= mid) hit = href;
-      }
-      const end = document.getElementById("end-title")?.closest("section");
-      if (end && end.getBoundingClientRect().top <= mid) hit = null;
-      setCurrent(hit);
+      const passed = (el) => el.getBoundingClientRect().top <= innerHeight * 0.45;
+      const ended = passed(document.getElementById("end-title").closest("section"));
+      setCurrent(ended ? null : NAV.findLast(([href]) => passed(document.querySelector(href)))?.[0] ?? null);
     };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } };
-    addEventListener("scroll", onScroll, { passive: true });
-    addEventListener("resize", spy);
-    spy();
-    return () => { removeEventListener("scroll", onScroll); removeEventListener("resize", spy); };
+    const wake = () => { frame ||= requestAnimationFrame(read); };
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    read();
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", wake); removeEventListener("resize", wake); };
   }, []);
 
   // Mobile menu: lock the page, close on Escape and when the window gets wide again
@@ -48,32 +45,21 @@ export default function Header() {
     return () => { removeEventListener("keydown", onKey); wide.removeEventListener("change", onWide); };
   }, [open]);
 
-  const linkProps = (href) => ({
-    href,
-    "aria-current": current === href ? "page" : undefined,
-  });
-
   return (
-    <header
-      className={cx(
-        "sticky top-0 z-50 border-b transition-[border-color,background-color] duration-200",
-        scrolled ? "border-hair" : "border-transparent",
-        scrolled || open ? "bg-bg" : "bg-transparent",
-      )}
-    >
-      <nav aria-label="Main" className="mx-auto flex h-(--nav-h) max-w-[1200px] items-center gap-12 px-8 max-lg:gap-6 max-lg:px-5">
-        <a href="#" aria-label="ClearGround home" className="group mr-auto inline-flex items-center gap-3">
-          <Logo className="w-[38px]" />
-          <span className="text-[19px] leading-none font-normal tracking-[-0.01em]">ClearGround</span>
+    <header className={cx("sticky top-0 z-50 transition-[background-color] duration-200", scrolled || open ? "bg-bg" : "bg-transparent")}>
+      <nav aria-label="Main" className="mx-auto grid h-(--nav-h) max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-8 text-[14px] max-lg:grid-cols-[1fr_auto] max-lg:px-5">
+        <a href="#" aria-label="ClearGround home" className="group inline-flex items-center gap-3 justify-self-start">
+          <Logo className="w-[34px]" />
+          <span className="text-[17px] leading-none font-normal tracking-[-0.01em]">ClearGround</span>
         </a>
 
-        <ul className="flex gap-8 max-lg:hidden">
+        <ul className="flex gap-9 max-lg:hidden">
           {NAV.map(([href, label]) => (
             <li key={href}>
               <a
-                {...linkProps(href)}
-                onClick={() => setCurrent(href)}
-                className="text-[14px] font-normal text-muted transition-colors duration-160 hover:text-fg aria-[current=page]:text-fg"
+                href={href}
+                aria-current={current === href ? "true" : undefined}
+                className="-my-3 block py-3 text-muted transition-colors duration-160 hover:text-fg aria-[current=true]:text-fg"
               >
                 {label}
               </a>
@@ -81,14 +67,14 @@ export default function Header() {
           ))}
         </ul>
 
-        <Cta href="#map" className="max-lg:hidden">Open the map</Cta>
+        <a href={MAP} className="-my-3 justify-self-end py-3 transition-opacity duration-160 hover:opacity-70 max-lg:hidden">Open the map</a>
         <button
           id="menu-btn"
           type="button"
           aria-expanded={open}
           aria-controls="panel"
           onClick={() => setOpen(!open)}
-          className="hidden h-9 cursor-pointer items-center p-0 text-[15px] leading-none font-normal text-fg max-lg:inline-flex"
+          className="-mr-3 hidden h-11 cursor-pointer items-center px-3 text-[15px] leading-none font-normal text-fg max-lg:inline-flex"
         >
           {open ? "Close" : "Menu"}
         </button>
@@ -97,7 +83,7 @@ export default function Header() {
       <div
         id="panel"
         className={cx(
-          "fixed inset-x-0 top-(--nav-h) bottom-0 flex-col justify-between bg-bg px-6 pt-7 pb-8",
+          "fixed inset-x-0 top-(--nav-h) bottom-0 flex-col justify-between overflow-y-auto bg-bg px-5 pt-6 pb-8",
           open ? "hidden max-lg:flex" : "hidden",
         )}
       >
@@ -105,16 +91,17 @@ export default function Header() {
           {NAV.map(([href, label]) => (
             <li key={href}>
               <a
-                {...linkProps(href)}
-                onClick={() => { setCurrent(href); setOpen(false); }}
-                className="block py-2 text-[32px] font-light tracking-[-0.02em] text-muted aria-[current=page]:text-fg"
+                href={href}
+                aria-current={current === href ? "true" : undefined}
+                onClick={() => setOpen(false)}
+                className="block py-2.5 text-[clamp(36px,11vw,56px)] leading-[1.1] font-light tracking-[-0.045em] text-muted aria-[current=true]:text-fg"
               >
                 {label}
               </a>
             </li>
           ))}
         </ul>
-        <Cta href="#map" size="block" onClick={() => setOpen(false)}>Open the map</Cta>
+        <Cta href={MAP} size="block" className="mt-8">Open the map</Cta>
       </div>
     </header>
   );
