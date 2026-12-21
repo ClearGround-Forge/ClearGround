@@ -19,15 +19,15 @@ except ModuleNotFoundError:
     sys.modules.setdefault("rasterio", types.ModuleType("rasterio"))
     sys.modules["rasterio.enums"] = mod
 
-from app.spectral import (
+from gis.spectral import (
     build_valid_mask,
     compute_dnbr,
     compute_dndvi,
     compute_mndwi,
     summarize_damage,
 )
-from app.stac_fetch import cache_key_for_model, search_scene_with_fallback
-from app.tiling import (
+from gis.stac_fetch import cache_key_for_model, search_scene_with_fallback
+from gis.tiling import (
     TileBox,
     generate_tiles,
     pixel_area_km2_from_utm,
@@ -76,6 +76,14 @@ def test_tiling_and_resampling_rules():
     assert resampling_for_layer("scl") == Resampling.nearest
     assert resampling_for_layer("SCL") == Resampling.nearest
     assert resampling_for_layer("nir") == Resampling.bilinear
+
+    default_tiles = generate_tiles(height=128, width=128)
+    assert [(t.row_off, t.col_off, t.height, t.width) for t in default_tiles] == [
+        (0, 0, 64, 64),
+        (0, 64, 64, 64),
+        (64, 0, 64, 64),
+        (64, 64, 64, 64),
+    ]
 
     tiles = generate_tiles(height=512, width=300, tile_size=256)
     assert len(tiles) == 4
