@@ -29,7 +29,7 @@ def gemini_reply(message, history, brief, receipts):
     contents.append({"role": "user", "parts": [{"text": message}]})
     req = urllib.request.Request(
         GEMINI_URL,
-        data=json.dumps({"contents": contents}).encode(),
+        data=json.dumps({"contents": contents, "generationConfig": {"maxOutputTokens": 1024}}).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
     try:
