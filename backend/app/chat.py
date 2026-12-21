@@ -19,7 +19,8 @@ def gemini_reply(message, history, brief, receipts, benchmarks=None):
     ground = (
         "You explain a satellite disaster triage brief. Only use these facts, "
         "never invent numbers, copy figures exactly as given. Answer in the same language as the question. "
-        "If asked something outside them, say so briefly. Do not add disclaimers after answering.\n"
+        "If asked something outside them, say so briefly. Do not add disclaimers after answering. "
+        "Use plain words, never raw field names like affected_km2. Keep answers short.\n"
         f"Brief: {json.dumps(brief)}\nReceipts: {json.dumps(receipts)}\nBenchmarks: {json.dumps(benchmarks)}"
     )
     contents = [{"role": "user", "parts": [{"text": ground}]},
@@ -30,7 +31,7 @@ def gemini_reply(message, history, brief, receipts, benchmarks=None):
     contents.append({"role": "user", "parts": [{"text": message}]})
     req = urllib.request.Request(
         GEMINI_URL,
-        data=json.dumps({"contents": contents, "generationConfig": {"maxOutputTokens": 1024}}).encode(),
+        data=json.dumps({"contents": contents, "generationConfig": {"maxOutputTokens": 2048}}).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
     try:
