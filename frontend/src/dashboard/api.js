@@ -13,10 +13,21 @@ export async function predict(presetId, model) {
   return demoPrediction(presetId, model);
 }
 
-// `history` is the conversation so far, as { role, content } turns. The demo answers without it.
+// `history` is the conversation so far, as { role, content } turns.
+const API = import.meta.env.VITE_API_URL || "https://api.daerul.tech";
+
 export async function chat({ message, presetId, model, history }) {
-  await wait(600);
-  return demoReply(presetId, model, message);
+  try {
+    const res = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, preset_id: presetId, model, history: history || [] }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    return await res.json();
+  } catch {
+    return demoReply(presetId, model, message);
+  }
 }
 
 // The ground to draw: n x n cells, each with a before and after brightness (0-1), a height
