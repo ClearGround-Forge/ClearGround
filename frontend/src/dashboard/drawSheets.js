@@ -21,7 +21,8 @@ function tint(hex, level) {
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const out = (t) => 1 - (1 - t) ** 3;
 
-// With `single` only the after sheet is drawn, and it doesn't answer the pointer
+// With `single` only the after sheet is drawn, and it doesn't answer the pointer.
+// `focus` is the land type to keep lit, or a list of them.
 export function mountSheets(stage, canvas, { scene, still, single = false, onTile, onLayout }) {
   const ctx = canvas.getContext("2d");
   const { n } = scene, per = n / TILES;
@@ -159,7 +160,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     now.after = ease(now.after, props.view === "before" ? 0 : 1, 9);
     for (const g in now.groups) {
       const on = props.layers[LAYER_OF[g]] !== false;
-      now.groups[g] = ease(now.groups[g], !on ? 0 : props.focus && props.focus !== g ? 0.1 : 1, 9);
+      now.groups[g] = ease(now.groups[g], !on ? 0 : props.focus && ![].concat(props.focus).includes(g) ? 0.1 : 1, 9);
     }
     const sweep = !result ? 0 : still ? 1 : clamp((t - startedAt) / SCAN_MS);
     if (result && sweep < 1) busy = true;

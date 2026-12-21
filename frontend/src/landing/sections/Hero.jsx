@@ -41,7 +41,7 @@ export default function Hero({ copyRef, sceneRef }) {
           Satellite damage maps, sorted into homes, roads, crops and forest.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Cta href="#map" size="lg">Open the map</Cta>
+          <Cta href={`${import.meta.env.BASE_URL}dashboard.html#map`} size="lg">Open the map</Cta>
           <Ghost href="#how">How it works</Ghost>
         </div>
       </div>
