@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from . import chat as chatmod
 from . import mock
 from .ratelimit import RateLimitMiddleware
 
@@ -100,13 +101,12 @@ def chat(body: ChatRequest):
     if not MOCK_MODE:
         return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
     result = mock.predict(preset, body.model)
-    brief = result["brief"]
-    reply = brief["text"] + "."
-    if brief["not_assessed_km2"]:
-        reply += f" Note that {brief['not_assessed_km2']:.2f} km² is cloud-masked and not assessed."
+    reply = chatmod.gemini_reply(body.message, body.history, result["brief"], result["receipts"])
+    if reply:
+        return {"reply": reply, "provider": "gemini", "grounded_on": preset["id"], "fallback": False}
     return {
-        "reply": reply,
-        "provider": "mock" if MOCK_MODE else "deterministic",
+        "reply": chatmod.deterministic_reply(result["brief"]),
+        "provider": "deterministic",
         "grounded_on": preset["id"],
-        "fallback": not MOCK_MODE,
+        "fallback": True,
     }

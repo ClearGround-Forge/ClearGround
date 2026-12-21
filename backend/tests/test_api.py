@@ -49,7 +49,7 @@ def test_chat_mock():
     body = client.post(
         "/chat", json={"message": "what first?", "preset_id": "thessaly_flood_2023"}
     ).json()
-    assert body["provider"] == "mock"
+    assert body["provider"] in ("gemini", "deterministic")
     assert body["grounded_on"] == "thessaly_flood_2023"
 
 
