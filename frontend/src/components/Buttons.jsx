@@ -2,17 +2,20 @@ import { cx } from "../theme";
 
 const CTA_SIZES = {
   sm: "h-9 px-4 text-[14px]",
+  md: "h-10 px-4 text-[14px]",
   lg: "h-11 px-5 text-[15px]",
   block: "h-12 justify-center px-4 text-[16px]",
 };
 
-// The one solid white button.
+// The one solid white button. A link when it has an href, a real button when it doesn't.
 export function Cta({ size = "sm", className, ...props }) {
+  const Tag = props.href ? "a" : "button";
   return (
-    <a
+    <Tag
+      type={props.href ? undefined : "button"}
       {...props}
       className={cx(
-        "inline-flex items-center whitespace-nowrap rounded-lg bg-fg font-medium text-bg",
+        "inline-flex cursor-pointer items-center whitespace-nowrap rounded-lg bg-fg font-medium text-bg",
         "[transition:opacity_160ms_ease,scale_140ms_var(--ease-brand)] hover:opacity-86 active:scale-97",
         CTA_SIZES[size],
         className,
