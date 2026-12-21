@@ -101,7 +101,7 @@ def chat(body: ChatRequest):
     if not MOCK_MODE:
         return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
     result = mock.predict(preset, body.model)
-    reply = chatmod.gemini_reply(body.message, body.history, result["brief"], result["receipts"])
+    reply = chatmod.gemini_reply(body.message, body.history, result["brief"], result["receipts"], result["benchmarks"])
     if reply:
         return {"reply": reply, "provider": "gemini", "grounded_on": preset["id"], "fallback": False}
     return {

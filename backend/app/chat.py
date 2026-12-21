@@ -12,14 +12,14 @@ def deterministic_reply(brief):
     return reply
 
 
-def gemini_reply(message, history, brief, receipts):
+def gemini_reply(message, history, brief, receipts, benchmarks=None):
     key = os.getenv("GEMINI_API_KEY", "")
     if not key:
         return None
     ground = (
         "You explain a satellite disaster triage brief. Only use these facts, "
         "never invent numbers. If asked something outside them, say so.\n"
-        f"Brief: {json.dumps(brief)}\nReceipts: {json.dumps(receipts)}"
+        f"Brief: {json.dumps(brief)}\nReceipts: {json.dumps(receipts)}\nBenchmarks: {json.dumps(benchmarks)}"
     )
     contents = [{"role": "user", "parts": [{"text": ground}]},
                 {"role": "model", "parts": [{"text": "Understood."}]}]
