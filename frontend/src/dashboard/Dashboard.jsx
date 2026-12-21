@@ -1,7 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Logo } from "../components/Logo";
 import { cx } from "../theme";
 import { icons, layerIcons } from "./icons";
+import Chat from "./Chat";
+import Events from "./Events";
+import Models from "./Models";
+import Overview from "./Overview";
+import Reports from "./Reports";
+import Settings from "./Settings";
+import { useAnalysis } from "./useAnalysis";
+
+// The map library is large, so it only loads with the page that needs it
+const MapPage = lazy(() => import("./MapPage"));
 
 const PAGES = [
   ["#overview", "Overview", icons.overview],
@@ -10,6 +21,11 @@ const PAGES = [
   ["#reports", "Reports", icons.reports],
   ["#models", "Models", icons.models],
 ];
+const SETTINGS = "#settings";   // sits apart, at the foot of the sidebar
+// These pages draw no land, or always draw all of it, so the layers rest while one is open
+const NO_LAYERS = ["#reports", "#models", SETTINGS];
+// These show one event, so there is something to ask about
+const CAN_ASK = ["#overview", "#map", "#reports"];
 // Layer toggles: the only colour in the sidebar
 const LAYERS = [
   ["water", "Water", "text-water"],
@@ -21,7 +37,7 @@ const LAYERS = [
 const RAIL_KEY = "cg:sidebar-rail";
 const MOBILE = "(max-width: 860px)";
 
-const pageFor = (hash) => (PAGES.some(([h]) => h === hash) ? hash : PAGES[0][0]);
+const pageFor = (hash) => (hash === SETTINGS || PAGES.some(([h]) => h === hash) ? hash : PAGES[0][0]);
 const readRail = () => { try { return localStorage.getItem(RAIL_KEY) === "1"; } catch { return false; } };
 
 const ITEM =
@@ -40,11 +56,15 @@ export default function Dashboard() {
   const [drawer, setDrawer] = useState(false);
   const [current, setCurrent] = useState(() => pageFor(location.hash));
   const [layers, setLayers] = useState(() => Object.fromEntries(LAYERS.map(([k]) => [k, true])));
+  const analysis = useAnalysis();
+  const [asking, setAsking] = useState(false);
+  const chatOpen = asking && CAN_ASK.includes(current);
   const [scanY, setScanY] = useState(10);
 
   const navItems = useRef({});
   const scan = useRef(null);
   const openBtn = useRef(null);
+  const askBtn = useRef(null);
 
   // Collapse to a rail, remembered between visits
   useEffect(() => { try { localStorage.setItem(RAIL_KEY, rail ? "1" : "0"); } catch {} }, [rail]);
@@ -91,12 +111,24 @@ export default function Dashboard() {
     };
   }, [closeDrawer]);
 
-  // The map listens for "cg:layers"
-  const toggleLayer = (k) => {
-    const next = { ...layers, [k]: !layers[k] };
-    setLayers(next);
-    document.dispatchEvent(new CustomEvent("cg:layers", { detail: next }));
+  const closeChat = () => {
+    flushSync(() => setAsking(false));   // on a phone the page is hidden until the chat has closed
+    askBtn.current?.focus();
   };
+  const ask = analysis.result && (
+    <button
+      ref={askBtn}
+      type="button"
+      aria-controls="chat"
+      aria-expanded={chatOpen}
+      onClick={() => setAsking(!asking)}
+      className="h-10 cursor-pointer rounded-lg border border-white/18 bg-bg px-4 text-[14px] [transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-white/50 active:scale-97 aria-expanded:border-white/50"
+    >
+      Ask
+    </button>
+  );
+
+  const toggleLayer = (k) => setLayers((now) => ({ ...now, [k]: !now[k] }));
 
   const heading = cx(
     "mb-1.5 h-5 px-3 text-[12px] leading-5 font-normal",
@@ -105,14 +137,14 @@ export default function Dashboard() {
   const toggleLabel = rail ? "Expand" : "Collapse";
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh print:block print:min-h-0">
       <button
         ref={openBtn}
         type="button"
         aria-controls="sidebar"
         aria-expanded={drawer}
         onClick={openDrawer}
-        className="fixed top-4 left-4 z-50 hidden h-9 cursor-pointer items-center gap-2 rounded-lg border border-hair bg-bg px-3 text-[14px] leading-none font-normal text-fg max-lg:inline-flex"
+        className={cx("fixed top-4 left-4 z-50 hidden h-9 cursor-pointer items-center gap-2 rounded-lg border border-hair bg-bg px-3 text-[14px] leading-none font-normal text-fg max-lg:inline-flex print:hidden", chatOpen && "max-lg:invisible")}
       >
         {icons.menu}
         Menu
@@ -121,7 +153,7 @@ export default function Dashboard() {
         aria-hidden="true"
         onClick={closeDrawer}
         className={cx(
-          "fixed inset-0 z-55 hidden bg-black/60 transition-opacity duration-240 max-lg:block",
+          "fixed inset-0 z-55 hidden bg-black/60 transition-opacity duration-240 max-lg:block print:hidden",
           drawer ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -132,7 +164,7 @@ export default function Dashboard() {
         className={cx(
           "sticky top-0 flex h-dvh w-[232px] flex-none flex-col overflow-x-hidden overflow-y-auto border-r border-hair bg-bg px-3 pt-5 pb-4 [scrollbar-width:none]",
           "transition-[width] duration-320 ease-brand",
-          "max-lg:fixed max-lg:top-0 max-lg:left-0 max-lg:z-60 max-lg:w-[min(280px,84vw)] max-lg:transition-transform",
+          "print:hidden max-lg:fixed max-lg:top-0 max-lg:left-0 max-lg:z-60 max-lg:w-[min(280px,84vw)] max-lg:transition-transform",
           rail && "lg:w-16",
           !drawer && "max-lg:-translate-x-full",
         )}
@@ -146,7 +178,7 @@ export default function Dashboard() {
           <span
             ref={scan}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 h-4 w-0.5 rounded-[2px] bg-fg transition-transform duration-380 ease-brand"
+            className={cx("pointer-events-none absolute top-0 left-0 h-4 w-0.5 rounded-[2px] bg-fg transition-transform duration-380 ease-brand", current === SETTINGS && "opacity-0")}
             style={{ transform: `translateY(${scanY}px)` }}
           />
           <ul>
@@ -167,7 +199,7 @@ export default function Dashboard() {
           </ul>
         </nav>
 
-        <section aria-labelledby="sb-layers-h" className="mt-8">
+        <section aria-labelledby="sb-layers-h" inert={NO_LAYERS.includes(current)} className="mt-8 transition-opacity duration-200 inert:opacity-35">
           <h2 id="sb-layers-h" className={heading}>Layers</h2>
           <ul>
             {LAYERS.map(([k, label, color]) => {
@@ -199,8 +231,14 @@ export default function Dashboard() {
         </section>
 
         <ul className="mt-auto border-t border-hair pt-3">
-          <li>
-            <a href="#settings" title={rail ? "Settings" : undefined} className={cx(ITEM, "text-muted hover:bg-white/4 hover:text-fg")}>
+          <li className="relative">
+            {current === SETTINGS && <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-0 h-4 w-0.5 rounded-[2px] bg-fg" />}
+            <a
+              href={SETTINGS}
+              title={rail ? "Settings" : undefined}
+              aria-current={current === SETTINGS ? "page" : undefined}
+              className={cx(ITEM, "hover:bg-white/4 hover:text-fg", current === SETTINGS ? "text-fg" : "text-muted")}
+            >
               {icons.settings}
               <Label rail={rail}>Settings</Label>
             </a>
@@ -230,7 +268,16 @@ export default function Dashboard() {
         </ul>
       </aside>
 
-      <main aria-label="Dashboard" className="min-h-dvh min-w-0 flex-1" />
+      <main aria-label="Dashboard" className={cx("min-h-dvh min-w-0 flex-1 print:visible print:min-h-0", chatOpen && "max-lg:invisible")}>
+        {current === "#overview" && <Overview analysis={analysis} layers={layers} ask={ask} />}
+        {current === "#reports" && <Reports analysis={analysis} ask={ask} />}
+        {current === "#models" && <Models />}
+        {current === SETTINGS && <Settings />}
+        {current === "#events" && <Events analysis={analysis} layers={layers} />}
+        {current === "#map" && <Suspense fallback={null}><MapPage analysis={analysis} layers={layers} ask={ask} /></Suspense>}
+      </main>
+
+      <Chat open={chatOpen} onClose={closeChat} analysis={analysis} />
     </div>
   );
 }
