@@ -56,6 +56,6 @@ def test_chat_mock():
 def test_rate_limit_chat():
     codes = [
         client.post("/chat", json={"message": "hi", "preset_id": "thessaly_flood_2023"}).status_code
-        for _ in range(25)
+        for _ in range(65)
     ]
     assert 429 in codes

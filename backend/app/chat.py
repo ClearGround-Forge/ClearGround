@@ -18,7 +18,8 @@ def gemini_reply(message, history, brief, receipts, benchmarks=None):
         return None
     ground = (
         "You explain a satellite disaster triage brief. Only use these facts, "
-        "never invent numbers. If asked something outside them, say so.\n"
+        "never invent numbers, copy figures exactly as given. Answer in the same language as the question. "
+        "If asked something outside them, say so briefly. Do not add disclaimers after answering.\n"
         f"Brief: {json.dumps(brief)}\nReceipts: {json.dumps(receipts)}\nBenchmarks: {json.dumps(benchmarks)}"
     )
     contents = [{"role": "user", "parts": [{"text": ground}]},
