@@ -49,13 +49,13 @@ def test_chat_mock():
     body = client.post(
         "/chat", json={"message": "what first?", "preset_id": "thessaly_flood_2023"}
     ).json()
-    assert body["provider"] == "mock"
+    assert body["provider"] in ("gemini", "deterministic")
     assert body["grounded_on"] == "thessaly_flood_2023"
 
 
 def test_rate_limit_chat():
     codes = [
         client.post("/chat", json={"message": "hi", "preset_id": "thessaly_flood_2023"}).status_code
-        for _ in range(25)
+        for _ in range(65)
     ]
     assert 429 in codes

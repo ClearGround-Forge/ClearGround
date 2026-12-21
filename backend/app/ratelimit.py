@@ -6,13 +6,13 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 # requests per minute per ip, /chat is tighter since it hits the llm quota
 LIMITS = {
-    "/chat": 20,
+    "/chat": 60,
     "/predict": 60,
 }
 # global cap on top, so rotating ips through proxies still can't drain the quota.
 # kept generous so one abuser doesn't lock everyone else out for long
 GLOBAL_LIMITS = {
-    "/chat": 60,
+    "/chat": 120,
     "/predict": 240,
 }
 WINDOW = 60
