@@ -23,3 +23,10 @@ curl -X POST localhost:8000/predict -H 'content-type: application/json' \
 
 Mock mode is the default for now. Live GIS and ONNX inference land behind
 `MOCK_MODE=0` once the model files are in the repo.
+
+## Live mode
+
+Download both ONNX files from the `ml-v1-onnx` release into `ml/artifacts/`,
+make sure `data/cache/<preset_id>/` exists, set `MOCK_MODE=0` in `.env`,
+then `docker compose up -d --build`. Models and the GIS cache are mounted,
+not baked into the image.
