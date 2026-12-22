@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import chat as chatmod
+from . import live
 from . import mock
 from .ratelimit import RateLimitMiddleware
 
@@ -41,7 +42,7 @@ def health():
         "status": "ok",
         "version": os.getenv("VERSION", "dev"),
         "mode": "mock" if MOCK_MODE else "live",
-        "models": {"fp32": MOCK_MODE, "int8": MOCK_MODE},
+        "models": {"fp32": True, "int8": True} if MOCK_MODE else live.models_ready(),
     }
 
 
@@ -70,9 +71,14 @@ def predict(body: PredictRequest):
         return error(404, "UNKNOWN_PRESET", "Preset not found")
     if body.hazard is not None and body.hazard != preset["hazard"]:
         return error(422, "VALIDATION_ERROR", "hazard does not match the preset")
-    if not MOCK_MODE:
-        return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
-    return mock.predict(preset, body.model)
+    if MOCK_MODE:
+        return mock.predict(preset, body.model)
+    try:
+        return live.predict(preset, body.model)
+    except FileNotFoundError:
+        return error(503, "UPSTREAM_UNAVAILABLE", "gis cache for this preset is missing")
+    except Exception:
+        return error(500, "MODEL_ERROR", "live inference failed")
 
 
 class ChatTurn(BaseModel):
@@ -98,9 +104,10 @@ def chat(body: ChatRequest):
     if preset is None:
         return error(404, "UNKNOWN_PRESET", "Preset not found")
 
-    if not MOCK_MODE:
-        return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not wired yet")
-    result = mock.predict(preset, body.model)
+    try:
+        result = mock.predict(preset, body.model) if MOCK_MODE else live.predict(preset, body.model)
+    except Exception:
+        return error(503, "UPSTREAM_UNAVAILABLE", "live inference is not available")
     reply = chatmod.gemini_reply(body.message, body.history, result["brief"], result["receipts"], result["benchmarks"])
     if reply:
         return {"reply": reply, "provider": "gemini", "grounded_on": preset["id"], "fallback": False}

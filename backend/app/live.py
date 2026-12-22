@@ -1,0 +1,111 @@
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+def cache_dir(preset_id):
+    base = Path(os.getenv("GIS_CACHE_DIR", ROOT / "data" / "cache"))
+    return base / preset_id
+
+
+def models_ready():
+    try:
+        from ml.inference import resolve_model_path
+        return {m: resolve_model_path(m).is_file() for m in ("fp32", "int8")}
+    except Exception:
+        return {"fp32": False, "int8": False}
+
+
+def predict(preset, model):
+    import numpy as np
+    from ml.inference import classify_tiles, get_model_stats
+
+    folder = cache_dir(preset["id"])
+    gis = json.loads((folder / "gis_result.json").read_text())
+    tiles = np.load(folder / "tiles_rgb.npz")["tiles_rgb"]
+    features_in = gis["geojson"]["features"]
+
+    t0 = time.perf_counter()
+    result = classify_tiles(tiles, model=model)
+    ml_ms = result.total_ms
+
+    features = []
+    for i, feat in enumerate(features_in):
+        props_in = feat["properties"]
+        valid = float(props_in.get("valid_fraction", 1.0))
+        cloud = round(1.0 - valid, 3)
+        hazard = float(props_in.get("hazard_fraction", 0.0))
+        if valid < 0.5:
+            status = "cloud_masked"
+        elif hazard >= 0.10:
+            status = "affected"
+        else:
+            status = "clear"
+        cover = result.labels[i]
+        conf = round(float(result.confidences[i]), 3)
+        if status == "cloud_masked":
+            props = {"status": status, "hazard_fraction": 0.0, "affected_km2": 0.0,
+                     "cloud_fraction": cloud, "valid_fraction": valid,
+                     "land_cover": None, "land_cover_conf": None,
+                     "uncertain": False, "priority": None}
+        else:
+            props = {"status": status, "hazard_fraction": hazard,
+                     "affected_km2": round(hazard * valid * mock.TILE_AREA, 4) if status == "affected" else 0.0,
+                     "cloud_fraction": cloud, "valid_fraction": valid,
+                     "land_cover": cover, "land_cover_conf": conf,
+                     "uncertain": conf < 0.50,
+                     "priority": mock.PRIORITY[preset["hazard"]][cover] if status == "affected" else None}
+        n = int(round(len(features_in) ** 0.5)) or 1
+        features.append({"type": "Feature", "id": props_in.get("tile_id", f"tile_{i}"),
+                         "geometry": feat["geometry"],
+                         "properties": {"tile_id": props_in.get("tile_id", f"tile_{i}"),
+                                        "row": i // n, "col": i % n, **props}})
+
+    affected = round(sum(f["properties"]["affected_km2"] for f in features), 4)
+    cloud_tiles = sum(1 for f in features if f["properties"]["status"] == "cloud_masked")
+    cloud_km2 = round(cloud_tiles * mock.TILE_AREA, 4)
+    stats = get_model_stats()
+    scene_ids = gis.get("receipts", {}).get("stac_scene_ids", ["", ""])
+
+    return {
+        "preset_id": preset["id"], "hazard": preset["hazard"], "model": model,
+        "bbox": preset["bbox"],
+        "grid": {"rows": int(round(len(features) ** 0.5)), "cols": int(round(len(features) ** 0.5)),
+                 "n_tiles": len(features), "tile_px": 64, "tile_m": 640,
+                 "utm_epsg": preset["utm_epsg"], "tile_area_km2": mock.TILE_AREA},
+        "geojson": {"type": "FeatureCollection", "features": features},
+        "summary": {"total_km2": round(len(features) * mock.TILE_AREA, 4),
+                    "affected_km2": affected, "cloud_masked_km2": cloud_km2},
+        "brief": mock._brief(preset, features, affected, cloud_km2),
+        "receipts": {
+            "source": "Sentinel-2 L2A via Earth Search STAC",
+            "before": {"scene_id": scene_ids[0] if scene_ids else "",
+                       "datetime": f"{preset['before_date']}T00:00:00Z", "platform": "sentinel-2",
+                       "mgrs_tile": "", "scene_cloud_pct": 0.0, "aoi_cloud_pct": 0.0,
+                       "processing_baseline": ""},
+            "after": {"scene_id": scene_ids[1] if len(scene_ids) > 1 else "",
+                      "datetime": f"{preset['after_date']}T00:00:00Z", "platform": "sentinel-2",
+                      "mgrs_tile": "", "scene_cloud_pct": 0.0, "aoi_cloud_pct": 0.0,
+                      "processing_baseline": ""},
+            "thresholds": {"mndwi_gt": 0.0} if preset["hazard"] == "flood" else {"dnbr_gt": 0.27},
+            "valid_pixel_pct": round(100.0 * (len(features) - cloud_tiles) / len(features), 1),
+            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "cache_hit": True,
+        },
+        "benchmarks": {"active": model,
+                       "live": {"model": model, "n_tiles": len(features) - cloud_tiles,
+                                "batch_size": 64, "total_ms": ml_ms,
+                                "per_tile_ms": result.per_tile_ms},
+                       **{k: stats[k] for k in ("fp32", "int8", "speedup_x", "size_reduction_pct", "hardware") if k in stats}},
+        "timing": {"gis_ms": 0.0, "ml_ms": ml_ms, "fusion_ms": 0.0, "total_ms": ml_ms},
+        "warnings": [],
+    }

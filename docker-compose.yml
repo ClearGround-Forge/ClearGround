@@ -1,11 +1,15 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
       - MOCK_MODE=${MOCK_MODE:-1}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - VERSION=${VERSION:-dev}
+    volumes:
+      - ./ml/artifacts:/app/ml/artifacts
     expose:
       - "8000"
 
