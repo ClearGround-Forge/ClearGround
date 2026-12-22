@@ -10,6 +10,7 @@ services:
       - VERSION=${VERSION:-dev}
     volumes:
       - ./ml/artifacts:/app/ml/artifacts
+      - ./data/cache:/app/data/cache
     expose:
       - "8000"
 

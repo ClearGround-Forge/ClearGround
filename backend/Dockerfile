@@ -7,7 +7,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
 COPY ml ./ml
-COPY data/cache ./data/cache
 
 
 EXPOSE 8000
