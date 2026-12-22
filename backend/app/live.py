@@ -109,5 +109,5 @@ def predict(preset, model):
                                 "per_tile_ms": result.per_tile_ms},
                        **{k: stats[k] for k in ("fp32", "int8", "speedup_x", "size_reduction_pct", "hardware") if k in stats}},
         "timing": {"gis_ms": 0.0, "ml_ms": ml_ms, "fusion_ms": 0.0, "total_ms": ml_ms},
-        "warnings": [],
+        "warnings": ["SYNTHETIC TILES"],
     }
