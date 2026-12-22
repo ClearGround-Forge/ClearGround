@@ -8,6 +8,8 @@ from pathlib import Path
 from . import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+if not (ROOT / "data" / "cache").exists() and Path("/app/data/cache").exists():
+    ROOT = Path("/app")
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
