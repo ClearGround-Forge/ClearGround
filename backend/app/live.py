@@ -27,6 +27,14 @@ def models_ready():
         return {"fp32": False, "int8": False}
 
 
+def _scene_dt(scene_id, fallback):
+    m = __import__("re").search(r"_(\d{8}T\d{6})_", scene_id or "")
+    if not m:
+        return fallback
+    d = m.group(1)
+    return f"{d[:4]}-{d[4:6]}-{d[6:8]}T{d[9:11]}:{d[11:13]}:{d[13:15]}Z"
+
+
 def predict(preset, model):
     import numpy as np
     from ml.inference import classify_tiles, get_model_stats
@@ -91,11 +99,11 @@ def predict(preset, model):
         "receipts": {
             "source": "Sentinel-2 L2A via Earth Search STAC",
             "before": {"scene_id": scene_ids[0] if scene_ids else "",
-                       "datetime": f"{preset['before_date']}T00:00:00Z", "platform": "sentinel-2",
+                       "datetime": _scene_dt(scene_ids[0] if scene_ids else "", f"{preset['before_date']}T00:00:00Z"), "platform": "sentinel-2",
                        "mgrs_tile": "", "scene_cloud_pct": 0.0, "aoi_cloud_pct": 0.0,
                        "processing_baseline": ""},
             "after": {"scene_id": scene_ids[1] if len(scene_ids) > 1 else "",
-                      "datetime": f"{preset['after_date']}T00:00:00Z", "platform": "sentinel-2",
+                      "datetime": _scene_dt(scene_ids[1] if len(scene_ids) > 1 else "", f"{preset['after_date']}T00:00:00Z"), "platform": "sentinel-2",
                       "mgrs_tile": "", "scene_cloud_pct": 0.0, "aoi_cloud_pct": 0.0,
                       "processing_baseline": ""},
             "thresholds": {"mndwi_gt": 0.0} if preset["hazard"] == "flood" else {"dnbr_gt": 0.27},
