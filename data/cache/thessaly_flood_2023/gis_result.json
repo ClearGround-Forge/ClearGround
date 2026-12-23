@@ -1,22 +1,23 @@
 {
   "preset_id": "thessaly_flood_2023",
   "hazard": "flood",
+  "hazard_fraction_source": "stac_spectral_mndwi",
   "crs": "EPSG:32634",
   "bbox": [
-    22.74,
-    39.4,
-    22.88,
-    39.51
+    21.8,
+    39.2,
+    22.7,
+    39.8
   ],
   "tile_size_px": 64,
   "tile_size_m": 640.0,
   "tile_area_km2": 0.4096,
   "n_tiles": 16,
-  "cloud_masked_tiles": 1,
-  "affected_tiles": 5,
+  "cloud_masked_tiles": 13,
+  "affected_tiles": 1,
   "uncertain_tiles": 1,
   "total_km2": 6.5536,
-  "affected_km2": 2.048,
+  "affected_km2": 0.4096,
   "tiles_cache": {
     "file": "tiles_rgb.npz",
     "key": "tiles_rgb",
@@ -27,7 +28,7 @@
       64,
       3
     ],
-    "source": "stac_cog:S2B_T34SFJ_20231010T092813_L2A"
+    "source": "stac_cog:S2B_T34SEJ_20231010T092813_L2A"
   },
   "geojson": {
     "type": "FeatureCollection",
@@ -39,34 +40,34 @@
           "coordinates": [
             [
               [
-                22.74,
-                39.4
+                21.8,
+                39.2
               ],
               [
-                22.748749999999998,
-                39.4
+                21.85625,
+                39.2
               ],
               [
-                22.748749999999998,
-                39.406875
+                21.85625,
+                39.237500000000004
               ],
               [
-                22.74,
-                39.406875
+                21.8,
+                39.237500000000004
               ],
               [
-                22.74,
-                39.4
+                21.8,
+                39.2
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0000",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.35,
-          "cloud_masked": false,
-          "affected": true,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -78,33 +79,33 @@
           "coordinates": [
             [
               [
-                22.748749999999998,
-                39.406875
+                21.85625,
+                39.237500000000004
               ],
               [
-                22.7575,
-                39.406875
+                21.9125,
+                39.237500000000004
               ],
               [
-                22.7575,
-                39.41375
+                21.9125,
+                39.275000000000006
               ],
               [
-                22.748749999999998,
-                39.41375
+                21.85625,
+                39.275000000000006
               ],
               [
-                22.748749999999998,
-                39.406875
+                21.85625,
+                39.237500000000004
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0001",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.4,
           "uncertain": true
@@ -117,33 +118,33 @@
           "coordinates": [
             [
               [
-                22.7575,
-                39.41375
+                21.9125,
+                39.275000000000006
               ],
               [
-                22.76625,
-                39.41375
+                21.96875,
+                39.275000000000006
               ],
               [
-                22.76625,
-                39.420625
+                21.96875,
+                39.3125
               ],
               [
-                22.7575,
-                39.420625
+                21.9125,
+                39.3125
               ],
               [
-                22.7575,
-                39.41375
+                21.9125,
+                39.275000000000006
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0002",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -156,34 +157,34 @@
           "coordinates": [
             [
               [
-                22.76625,
-                39.420625
+                21.96875,
+                39.3125
               ],
               [
-                22.775,
-                39.420625
+                22.025,
+                39.3125
               ],
               [
-                22.775,
-                39.427499999999995
+                22.025,
+                39.35
               ],
               [
-                22.76625,
-                39.427499999999995
+                21.96875,
+                39.35
               ],
               [
-                22.76625,
-                39.420625
+                21.96875,
+                39.3125
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0003",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.35,
-          "cloud_masked": false,
-          "affected": true,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -195,33 +196,33 @@
           "coordinates": [
             [
               [
-                22.775,
-                39.427499999999995
+                22.025,
+                39.35
               ],
               [
-                22.783749999999998,
-                39.427499999999995
+                22.08125,
+                39.35
               ],
               [
-                22.783749999999998,
-                39.434374999999996
+                22.08125,
+                39.3875
               ],
               [
-                22.775,
-                39.434374999999996
+                22.025,
+                39.3875
               ],
               [
-                22.775,
-                39.427499999999995
+                22.025,
+                39.35
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0004",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -234,33 +235,33 @@
           "coordinates": [
             [
               [
-                22.783749999999998,
-                39.434374999999996
+                22.08125,
+                39.3875
               ],
               [
-                22.792499999999997,
-                39.434374999999996
+                22.1375,
+                39.3875
               ],
               [
-                22.792499999999997,
-                39.44125
+                22.1375,
+                39.425
               ],
               [
-                22.783749999999998,
-                39.44125
+                22.08125,
+                39.425
               ],
               [
-                22.783749999999998,
-                39.434374999999996
+                22.08125,
+                39.3875
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0005",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -273,34 +274,34 @@
           "coordinates": [
             [
               [
-                22.792499999999997,
-                39.44125
+                22.1375,
+                39.425
               ],
               [
-                22.80125,
-                39.44125
+                22.19375,
+                39.425
               ],
               [
-                22.80125,
-                39.448125
+                22.19375,
+                39.4625
               ],
               [
-                22.792499999999997,
-                39.448125
+                22.1375,
+                39.4625
               ],
               [
-                22.792499999999997,
-                39.44125
+                22.1375,
+                39.425
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0006",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.35,
-          "cloud_masked": false,
-          "affected": true,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -312,33 +313,33 @@
           "coordinates": [
             [
               [
-                22.80125,
-                39.448125
+                22.19375,
+                39.4625
               ],
               [
-                22.81,
-                39.448125
+                22.25,
+                39.4625
               ],
               [
-                22.81,
-                39.455
+                22.25,
+                39.5
               ],
               [
-                22.80125,
-                39.455
+                22.19375,
+                39.5
               ],
               [
-                22.80125,
-                39.448125
+                22.19375,
+                39.4625
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0007",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -351,33 +352,33 @@
           "coordinates": [
             [
               [
-                22.81,
-                39.455
+                22.25,
+                39.5
               ],
               [
-                22.818749999999998,
-                39.455
+                22.30625,
+                39.5
               ],
               [
-                22.818749999999998,
-                39.461875
+                22.30625,
+                39.5375
               ],
               [
-                22.81,
-                39.461875
+                22.25,
+                39.5375
               ],
               [
-                22.81,
-                39.455
+                22.25,
+                39.5
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0008",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -390,34 +391,34 @@
           "coordinates": [
             [
               [
-                22.818749999999998,
-                39.461875
+                22.30625,
+                39.5375
               ],
               [
-                22.8275,
-                39.461875
+                22.3625,
+                39.5375
               ],
               [
-                22.8275,
-                39.46875
+                22.3625,
+                39.575
               ],
               [
-                22.818749999999998,
-                39.46875
+                22.30625,
+                39.575
               ],
               [
-                22.818749999999998,
-                39.461875
+                22.30625,
+                39.5375
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0009",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.35,
-          "cloud_masked": false,
-          "affected": true,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -429,33 +430,33 @@
           "coordinates": [
             [
               [
-                22.8275,
-                39.46875
+                22.3625,
+                39.575
               ],
               [
-                22.83625,
-                39.46875
+                22.41875,
+                39.575
               ],
               [
-                22.83625,
-                39.475625
+                22.41875,
+                39.6125
               ],
               [
-                22.8275,
-                39.475625
+                22.3625,
+                39.6125
               ],
               [
-                22.8275,
-                39.46875
+                22.3625,
+                39.575
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0010",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -468,33 +469,33 @@
           "coordinates": [
             [
               [
-                22.83625,
-                39.475625
+                22.41875,
+                39.6125
               ],
               [
-                22.845,
-                39.475625
+                22.475,
+                39.6125
               ],
               [
-                22.845,
-                39.4825
+                22.475,
+                39.65
               ],
               [
-                22.83625,
-                39.4825
+                22.41875,
+                39.65
               ],
               [
-                22.83625,
-                39.475625
+                22.41875,
+                39.6125
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0011",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
+          "valid_fraction": 0.0,
+          "hazard_fraction": 0.0,
+          "cloud_masked": true,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -507,32 +508,71 @@
           "coordinates": [
             [
               [
-                22.845,
-                39.4825
+                22.475,
+                39.65
               ],
               [
-                22.853749999999998,
-                39.4825
+                22.53125,
+                39.65
               ],
               [
-                22.853749999999998,
-                39.489374999999995
+                22.53125,
+                39.6875
               ],
               [
-                22.845,
-                39.489374999999995
+                22.475,
+                39.6875
               ],
               [
-                22.845,
-                39.4825
+                22.475,
+                39.65
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0012",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.35,
+          "valid_fraction": 0.1142578125,
+          "hazard_fraction": 0.9188034188034188,
+          "cloud_masked": true,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                22.53125,
+                39.6875
+              ],
+              [
+                22.5875,
+                39.6875
+              ],
+              [
+                22.5875,
+                39.724999999999994
+              ],
+              [
+                22.53125,
+                39.724999999999994
+              ],
+              [
+                22.53125,
+                39.6875
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "thessaly_flood_2023_0013",
+          "valid_fraction": 0.999267578125,
+          "hazard_fraction": 0.12020522843879795,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -546,71 +586,32 @@
           "coordinates": [
             [
               [
-                22.853749999999998,
-                39.489374999999995
+                22.5875,
+                39.724999999999994
               ],
               [
-                22.862499999999997,
-                39.489374999999995
+                22.64375,
+                39.724999999999994
               ],
               [
-                22.862499999999997,
-                39.496249999999996
+                22.64375,
+                39.762499999999996
               ],
               [
-                22.853749999999998,
-                39.496249999999996
+                22.5875,
+                39.762499999999996
               ],
               [
-                22.853749999999998,
-                39.489374999999995
-              ]
-            ]
-          ]
-        },
-        "properties": {
-          "tile_id": "thessaly_flood_2023_0013",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
-          "cloud_masked": false,
-          "affected": false,
-          "land_cover_conf": 0.85,
-          "uncertain": false
-        }
-      },
-      {
-        "type": "Feature",
-        "geometry": {
-          "type": "Polygon",
-          "coordinates": [
-            [
-              [
-                22.862499999999997,
-                39.496249999999996
-              ],
-              [
-                22.87125,
-                39.496249999999996
-              ],
-              [
-                22.87125,
-                39.503125
-              ],
-              [
-                22.862499999999997,
-                39.503125
-              ],
-              [
-                22.862499999999997,
-                39.496249999999996
+                22.5875,
+                39.724999999999994
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0014",
-          "valid_fraction": 0.95,
-          "hazard_fraction": 0.02,
+          "valid_fraction": 0.989501953125,
+          "hazard_fraction": 0.0002467308166790032,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -624,33 +625,33 @@
           "coordinates": [
             [
               [
-                22.87125,
-                39.503125
+                22.64375,
+                39.762499999999996
               ],
               [
-                22.88,
-                39.503125
+                22.7,
+                39.762499999999996
               ],
               [
-                22.88,
-                39.51
+                22.7,
+                39.8
               ],
               [
-                22.87125,
-                39.51
+                22.64375,
+                39.8
               ],
               [
-                22.87125,
-                39.503125
+                22.64375,
+                39.762499999999996
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0015",
-          "valid_fraction": 0.2,
-          "hazard_fraction": 0.02,
-          "cloud_masked": true,
+          "valid_fraction": 0.98388671875,
+          "hazard_fraction": 0.0,
+          "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
