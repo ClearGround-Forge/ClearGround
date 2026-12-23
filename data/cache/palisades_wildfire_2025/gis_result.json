@@ -1,0 +1,667 @@
+{
+  "preset_id": "palisades_wildfire_2025",
+  "hazard": "wildfire",
+  "crs": "EPSG:32611",
+  "bbox": [
+    -118.6,
+    34.01,
+    -118.48,
+    34.11
+  ],
+  "tile_size_px": 64,
+  "tile_size_m": 640.0,
+  "tile_area_km2": 0.4096,
+  "n_tiles": 16,
+  "cloud_masked_tiles": 1,
+  "affected_tiles": 5,
+  "uncertain_tiles": 1,
+  "total_km2": 6.5536,
+  "affected_km2": 2.048,
+  "tiles_cache": {
+    "file": "tiles_rgb.npz",
+    "key": "tiles_rgb",
+    "dtype": "uint8",
+    "shape": [
+      16,
+      64,
+      64,
+      3
+    ],
+    "source": "stac_cog:S2A_T11SLT_20250112T183727_L2A"
+  },
+  "geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.6,
+                34.01
+              ],
+              [
+                -118.5925,
+                34.01
+              ],
+              [
+                -118.5925,
+                34.01625
+              ],
+              [
+                -118.6,
+                34.01625
+              ],
+              [
+                -118.6,
+                34.01
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0000",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.35,
+          "cloud_masked": false,
+          "affected": true,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5925,
+                34.01625
+              ],
+              [
+                -118.585,
+                34.01625
+              ],
+              [
+                -118.585,
+                34.0225
+              ],
+              [
+                -118.5925,
+                34.0225
+              ],
+              [
+                -118.5925,
+                34.01625
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0001",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.4,
+          "uncertain": true
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.585,
+                34.0225
+              ],
+              [
+                -118.5775,
+                34.0225
+              ],
+              [
+                -118.5775,
+                34.028749999999995
+              ],
+              [
+                -118.585,
+                34.028749999999995
+              ],
+              [
+                -118.585,
+                34.0225
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0002",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5775,
+                34.028749999999995
+              ],
+              [
+                -118.57,
+                34.028749999999995
+              ],
+              [
+                -118.57,
+                34.035
+              ],
+              [
+                -118.5775,
+                34.035
+              ],
+              [
+                -118.5775,
+                34.028749999999995
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0003",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.35,
+          "cloud_masked": false,
+          "affected": true,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.57,
+                34.035
+              ],
+              [
+                -118.5625,
+                34.035
+              ],
+              [
+                -118.5625,
+                34.04125
+              ],
+              [
+                -118.57,
+                34.04125
+              ],
+              [
+                -118.57,
+                34.035
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0004",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5625,
+                34.04125
+              ],
+              [
+                -118.55499999999999,
+                34.04125
+              ],
+              [
+                -118.55499999999999,
+                34.0475
+              ],
+              [
+                -118.5625,
+                34.0475
+              ],
+              [
+                -118.5625,
+                34.04125
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0005",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.55499999999999,
+                34.0475
+              ],
+              [
+                -118.5475,
+                34.0475
+              ],
+              [
+                -118.5475,
+                34.05375
+              ],
+              [
+                -118.55499999999999,
+                34.05375
+              ],
+              [
+                -118.55499999999999,
+                34.0475
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0006",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.35,
+          "cloud_masked": false,
+          "affected": true,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5475,
+                34.05375
+              ],
+              [
+                -118.53999999999999,
+                34.05375
+              ],
+              [
+                -118.53999999999999,
+                34.06
+              ],
+              [
+                -118.5475,
+                34.06
+              ],
+              [
+                -118.5475,
+                34.05375
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0007",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.53999999999999,
+                34.06
+              ],
+              [
+                -118.5325,
+                34.06
+              ],
+              [
+                -118.5325,
+                34.06625
+              ],
+              [
+                -118.53999999999999,
+                34.06625
+              ],
+              [
+                -118.53999999999999,
+                34.06
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0008",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5325,
+                34.06625
+              ],
+              [
+                -118.525,
+                34.06625
+              ],
+              [
+                -118.525,
+                34.0725
+              ],
+              [
+                -118.5325,
+                34.0725
+              ],
+              [
+                -118.5325,
+                34.06625
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0009",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.35,
+          "cloud_masked": false,
+          "affected": true,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.525,
+                34.0725
+              ],
+              [
+                -118.5175,
+                34.0725
+              ],
+              [
+                -118.5175,
+                34.07875
+              ],
+              [
+                -118.525,
+                34.07875
+              ],
+              [
+                -118.525,
+                34.0725
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0010",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5175,
+                34.07875
+              ],
+              [
+                -118.51,
+                34.07875
+              ],
+              [
+                -118.51,
+                34.085
+              ],
+              [
+                -118.5175,
+                34.085
+              ],
+              [
+                -118.5175,
+                34.07875
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0011",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.51,
+                34.085
+              ],
+              [
+                -118.5025,
+                34.085
+              ],
+              [
+                -118.5025,
+                34.09125
+              ],
+              [
+                -118.51,
+                34.09125
+              ],
+              [
+                -118.51,
+                34.085
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0012",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.35,
+          "cloud_masked": false,
+          "affected": true,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.5025,
+                34.09125
+              ],
+              [
+                -118.495,
+                34.09125
+              ],
+              [
+                -118.495,
+                34.0975
+              ],
+              [
+                -118.5025,
+                34.0975
+              ],
+              [
+                -118.5025,
+                34.09125
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0013",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.495,
+                34.0975
+              ],
+              [
+                -118.4875,
+                34.0975
+              ],
+              [
+                -118.4875,
+                34.10375
+              ],
+              [
+                -118.495,
+                34.10375
+              ],
+              [
+                -118.495,
+                34.0975
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0014",
+          "valid_fraction": 0.95,
+          "hazard_fraction": 0.02,
+          "cloud_masked": false,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -118.4875,
+                34.10375
+              ],
+              [
+                -118.48,
+                34.10375
+              ],
+              [
+                -118.48,
+                34.11
+              ],
+              [
+                -118.4875,
+                34.11
+              ],
+              [
+                -118.4875,
+                34.10375
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "tile_id": "palisades_wildfire_2025_0015",
+          "valid_fraction": 0.2,
+          "hazard_fraction": 0.02,
+          "cloud_masked": true,
+          "affected": false,
+          "land_cover_conf": 0.85,
+          "uncertain": false
+        }
+      }
+    ]
+  },
+  "receipts": {
+    "stac_scene_ids": [
+      "S2B_MSIL2A_20241218T183709_R027_T11SLT_20241218T222347",
+      "S2A_MSIL2A_20250112T183731_R027_T11SLT_20250112T222951"
+    ]
+  }
+}
