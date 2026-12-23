@@ -6,7 +6,7 @@ import { LAYER_OF, area, colorOf } from "./land";
 export function predictionWarning(result) {
   return result?.warnings?.map((warning) => {
     if (warning === "HAZARD PLACEHOLDER") return "Damage figures use placeholder hazard data.";
-    if (warning === "MOCK DATA") return "Demo data, invented results.";
+    if (warning === "MOCK DATA") return "Demo data.";
     return warning;
   }).join(" ");
 }

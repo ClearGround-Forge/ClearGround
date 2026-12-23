@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getPresets, predict } from "./api";
 import { getSettings, saveSettings, useSettings } from "./choices";
 
@@ -27,7 +27,7 @@ export function useAnalysis() {
   const { presets, error: presetError } = catalog;
   const presetId = presets.find((p) => p.id === (picked ?? event))?.id ?? presets[0]?.id;
 
-  const run = async (id, selected = model, fresh = false) => {
+  const run = useCallback(async (id, selected = getSettings().model, fresh = false) => {
     const key = `${id}:${selected}`;
     if (!fresh && pending.current.has(key)) return;
     const mine = ++count.current;
@@ -42,7 +42,7 @@ export function useAnalysis() {
     } finally {
       if (pending.current.get(key) === mine) pending.current.delete(key);
     }
-  };
+  }, []);
 
   const events = presets.map((preset) => {
     const entry = runs[`${preset.id}:${model}`] ?? IDLE;
@@ -52,6 +52,10 @@ export function useAnalysis() {
   return {
     ...events.find((e) => e.preset.id === presetId),
     presets, presetError, events, model, run, pick: setPicked,
+    modelRuns: {
+      fp32: runs[`${presetId}:fp32`] ?? IDLE,
+      int8: runs[`${presetId}:int8`] ?? IDLE,
+    },
     analyse: () => run(presetId),
     switchModel(next) {
       if (next === getSettings().model) return;

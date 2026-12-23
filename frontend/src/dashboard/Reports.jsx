@@ -37,7 +37,7 @@ function Paper({ preset, word, result }) {
   const places = useMemo(() => firstPlaces(result), [result]);
   const { summary, brief, receipts } = result;
   const hidden = summary.cloud_masked_km2, checked = summary.total_km2 - hidden;
-  const mock = result.warnings?.includes("MOCK DATA");
+  const warning = predictionWarning(result);
 
   return (
     <article
@@ -46,7 +46,7 @@ function Paper({ preset, word, result }) {
     >
       <div className="flex items-center justify-between gap-4 border-b border-black pb-3">
         <span className="flex items-center gap-2 text-[14px]"><Logo strokeWidth={40} className="w-[22px]" />ClearGround</span>
-        <strong className="text-right font-medium">{predictionWarning(result)}</strong>
+        {warning && <strong className="text-right font-medium">{warning}</strong>}
       </div>
 
       <h2 className="mt-7 text-[18px] font-normal print:mt-4">{preset.name}</h2>
@@ -98,9 +98,7 @@ function Paper({ preset, word, result }) {
       />
 
       <p className="mt-6 max-w-[80ch] text-[12px] text-[#666] print:mt-4">
-        {mock
-          ? "The place is real. The damage and the image details are made up for this demo, so don’t use this report to make decisions."
-          : `Found by comparing two satellite images, with land types named by the ${result.model === "fp32" ? "full" : "small"} model. Confirm on the ground before acting.`}
+        Land cover classified by the {result.model === "fp32" ? "full" : "small"} model. Confirm on the ground before acting.
         {" "}Urgency follows the land type, not how badly each place was hit.
       </p>
     </article>
