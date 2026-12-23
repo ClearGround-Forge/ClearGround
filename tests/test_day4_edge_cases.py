@@ -106,3 +106,19 @@ def test_build_cache_spectral_fallback_to_placeholder(monkeypatch, tmp_path):
     payload = json.loads((out_dir / "gis_result.json").read_text(encoding="utf-8"))
 
     assert payload["hazard_fraction_source"] == "placeholder"
+
+
+def test_harmonize_s2_l2a_offset_and_nodata():
+    import numpy as np
+    from gis.build_cache import _harmonize_s2_l2a
+
+    raw = np.array([[0, 1000, 1100], [1500, 2000, 0]], dtype=np.float32)
+    out = _harmonize_s2_l2a(raw, processing_baseline="05.00")
+    assert out[0, 0] == 0.0
+    assert out[1, 2] == 0.0
+    assert out[0, 2] == 100.0
+    assert out[1, 1] == 1000.0
+
+    # Sin baseline explícito, debe detectar el offset por mediana > 1000
+    out_fb = _harmonize_s2_l2a(raw, processing_baseline=None)
+    assert np.array_equal(out, out_fb)
