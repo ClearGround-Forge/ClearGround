@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { SLOW_SERVER } from "./api";
 import { area } from "./land";
 import { EventHeader, HitList, Split, predictionWarning } from "./parts";
 import Sheets from "./Sheets";
 
 export default function Overview({ analysis, layers, ask }) {
-  const { preset, word, result, state, running } = analysis;
+  const { preset, word, result, state, running, slow } = analysis;
   const [focus, setFocus] = useState(null);
   const summary = result?.summary;
   const hidden = summary?.cloud_masked_km2 ?? 0;
@@ -15,6 +16,7 @@ export default function Overview({ analysis, layers, ask }) {
         preset={preset}
         presets={analysis.presets}
         running={running}
+        action={state === "failed" ? "Try again" : undefined}
         ask={ask}
         onPick={(id) => { setFocus(null); analysis.pick(id); }}
         onRun={() => { setFocus(null); analysis.analyse(); }}
@@ -40,7 +42,8 @@ export default function Overview({ analysis, layers, ask }) {
               </span>
             ) : (
               <span className="text-[18px] leading-[1.5] font-light">
-                {state === "failed" ? `${analysis.error} Run the analysis again.`
+                {state === "failed" ? analysis.error
+                  : slow ? SLOW_SERVER
                   : running ? "Comparing the two sheets…"
                   : "The ground before, and after. Run the analysis to see what was hit."}
               </span>

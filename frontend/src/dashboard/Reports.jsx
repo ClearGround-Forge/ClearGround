@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Logo } from "../components/Logo";
 import { cx } from "../theme";
+import { SLOW_SERVER } from "./api";
 import { firstPlaces } from "./firstPlaces";
 import { area, colorOf, day, spot } from "./land";
 import PaperMap from "./PaperMap";
@@ -106,7 +107,7 @@ function Paper({ preset, word, result }) {
 }
 
 export default function Reports({ analysis, ask }) {
-  const { preset, word, result, state, running } = analysis;
+  const { preset, word, result, state, running, slow } = analysis;
 
   // The browser suggests the page title as the PDF's file name
   useEffect(() => {
@@ -127,12 +128,13 @@ export default function Reports({ analysis, ask }) {
         ask={ask}
         onPick={analysis.pick}
         onRun={result ? () => print() : analysis.analyse}
-        action={result ? "Print or save PDF" : undefined}
+        action={result ? "Print or save PDF" : state === "failed" ? "Try again" : undefined}
         className="print:hidden"
       />
       <p role="status" className={cx(result ? "sr-only" : "m-auto py-20 text-center text-[18px] leading-[1.5] font-light", "print:hidden")}>
         {result ? "The report is ready."
-          : state === "failed" ? `${analysis.error} Run the analysis again.`
+          : state === "failed" ? analysis.error
+          : slow ? SLOW_SERVER
           : running ? "Writing the report…"
           : "Run the analysis to write this event’s report."}
       </p>

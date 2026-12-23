@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cx, prefersReducedMotion } from "../theme";
+import { SLOW_SERVER } from "./api";
 import { mountMap } from "./drawMap";
 import { area, readTile, spot } from "./land";
 import { EventHeader, HitList, predictionWarning } from "./parts";
@@ -32,7 +33,7 @@ function Tool({ label, onClick, children }) {
 }
 
 export default function MapPage({ analysis, layers, ask }) {
-  const { preset, word, result, state, running } = analysis;
+  const { preset, word, result, state, running, slow } = analysis;
   const box = useRef(null), map = useRef(null);
   const shownRun = useRef(result?.run);         // the run that was already done when the page or event opened
   const shownPreset = useRef(preset.id);
@@ -106,6 +107,7 @@ export default function MapPage({ analysis, layers, ask }) {
         preset={preset}
         presets={analysis.presets}
         running={running}
+        action={state === "failed" ? "Try again" : undefined}
         ask={ask}
         onPick={analysis.pick}
         onRun={analysis.analyse}
@@ -123,7 +125,8 @@ export default function MapPage({ analysis, layers, ask }) {
               </span>
             ) : (
               <span className="text-[18px] leading-[1.5] font-light">
-                {state === "failed" ? `${analysis.error} Run the analysis again.`
+                {state === "failed" ? analysis.error
+                  : slow ? SLOW_SERVER
                   : running ? "Checking the area…"
                   : "Run the analysis to see what was hit."}
               </span>
@@ -140,18 +143,25 @@ export default function MapPage({ analysis, layers, ask }) {
             )}
           </p>
         </div>
-        <div className="flex flex-none flex-col items-end max-lg:flex-row-reverse max-lg:items-center max-lg:justify-between">
-          <div role="group" aria-label="Map view" className="-mr-2 flex">
+        <div className="flex min-w-0 flex-col items-end max-lg:flex-row-reverse max-lg:items-center max-lg:justify-between max-lg:gap-3">
+          <div role="group" aria-label="Map view" className="-mr-2 flex shrink-0">
             <Tool label="Zoom out" onClick={() => map.current?.zoom(-1)}><path d="M6 12h12" /></Tool>
             <Tool label="Zoom in" onClick={() => map.current?.zoom(1)}><path d="M6 12h12M12 6v12" /></Tool>
             <Tool label="Show the whole area" onClick={() => { setPicked(null); map.current?.frame(null); }}>
               <path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" />
             </Tool>
           </div>
-          <p className="text-[11px] leading-[1.6] text-muted">
+          <p className="text-right text-[11px] leading-[1.6] text-muted max-lg:text-left">
             © {SOURCES.map(([name, href], i) => (
               <span key={name}>{i > 0 && ", "}<a href={href} target="_blank" rel="noreferrer" className="hover:text-fg">{name}</a></span>
             ))}
+            <br />
+            Contains modified Copernicus Sentinel data
+            <br />
+            Model training data from{" "}
+            <a href="https://zenodo.org/records/7711810" target="_blank" rel="noreferrer" className="hover:text-fg">
+              EuroSAT (Helber, Bischke, Dengel &amp; Borth)
+            </a>
           </p>
         </div>
       </section>

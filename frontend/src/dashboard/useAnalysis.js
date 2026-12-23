@@ -16,7 +16,10 @@ export function useAnalysis() {
 
   useEffect(() => {
     const controller = new AbortController();
-    getPresets(controller.signal).then((presets) => {
+    getPresets({
+      signal: controller.signal,
+      onSlow: () => setCatalog((current) => ({ ...current, slow: true })),
+    }).then((presets) => {
       if (!controller.signal.aborted) setCatalog({ presets, error: null });
     }).catch((error) => {
       if (!controller.signal.aborted) setCatalog({ presets: [], error });
@@ -24,23 +27,30 @@ export function useAnalysis() {
     return () => controller.abort();
   }, [attempt]);
 
-  const { presets, error: presetError } = catalog;
+  const { presets, error: presetError, slow: presetsSlow } = catalog;
   const presetId = presets.find((p) => p.id === (picked ?? event))?.id ?? presets[0]?.id;
 
   const run = useCallback(async (id, selected = getSettings().model, fresh = false) => {
     const key = `${id}:${selected}`;
     if (!fresh && pending.current.has(key)) return;
-    const mine = ++count.current;
-    pending.current.set(key, mine);
-    const save = (entry) => setRuns((all) => ({ ...all, [key]: entry }));
+    pending.current.get(key)?.abort();
+    const controller = new AbortController();
+    const run = ++count.current;
+    pending.current.set(key, controller);
+    const save = (entry) => {
+      if (pending.current.get(key) === controller) setRuns((all) => ({ ...all, [key]: entry }));
+    };
     save({ result: null, state: "running" });
     try {
-      const result = await predict(id, selected);
-      if (pending.current.get(key) === mine) save({ result: { ...result, run: mine }, state: "idle" });
+      const result = await predict(id, selected, {
+        signal: controller.signal,
+        onSlow: () => save({ result: null, state: "running", slow: true }),
+      });
+      save({ result: { ...result, run }, state: "idle" });
     } catch (error) {
-      if (pending.current.get(key) === mine) save({ result: null, state: "failed", error: error.message });
+      save({ result: null, state: "failed", error: error.message });
     } finally {
-      if (pending.current.get(key) === mine) pending.current.delete(key);
+      if (pending.current.get(key) === controller) pending.current.delete(key);
     }
   }, []);
 
@@ -51,7 +61,7 @@ export function useAnalysis() {
 
   return {
     ...events.find((e) => e.preset.id === presetId),
-    presets, presetError, events, model, run, pick: setPicked,
+    presets, presetError, presetsSlow, events, model, run, pick: setPicked,
     modelRuns: {
       fp32: runs[`${presetId}:fp32`] ?? IDLE,
       int8: runs[`${presetId}:int8`] ?? IDLE,

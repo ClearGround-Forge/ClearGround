@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Logo } from "../components/Logo";
 import { cx } from "../theme";
 import { icons, layerIcons } from "./icons";
+import { SLOW_SERVER } from "./api";
 import Chat from "./Chat";
 import Events from "./Events";
 import Models from "./Models";
@@ -271,7 +272,12 @@ export default function Dashboard() {
       <main aria-label="Dashboard" className={cx("min-h-dvh min-w-0 flex-1 print:visible print:min-h-0", chatOpen && "max-lg:invisible")}>
         {!analysis.preset && (
           <div className="px-8 py-20 max-lg:px-5">
-            <p role="status">{analysis.presetError ? "Couldn’t load the live events." : "Loading live events…"}</p>
+            <div role="status">
+              <p>{analysis.presetError ? "Couldn’t load the live events." : "Loading live events…"}</p>
+              {(analysis.presetError || analysis.presetsSlow) && (
+                <p className="mt-1.5 text-muted">{analysis.presetError?.message ?? SLOW_SERVER}</p>
+              )}
+            </div>
             {analysis.presetError && (
               <button type="button" onClick={analysis.reloadPresets} className="mt-3 cursor-pointer underline underline-offset-4">Try again</button>
             )}

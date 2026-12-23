@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Cta } from "../components/Buttons";
 import { cx } from "../theme";
+import { SLOW_SERVER } from "./api";
 
 const MODELS = [
   { id: "fp32", name: "Full model" },
@@ -9,7 +10,7 @@ const MODELS = [
 const ms = (value) => `${value.toFixed(2)} ms`;
 
 function Model({ model, entry, stats, maxLatency, picked, onPick, onRetry }) {
-  const { result, state, error } = entry;
+  const { result, state, slow, error } = entry;
   const live = result?.benchmarks?.live;
   const latency = live?.total_ms;
   const facts = [
@@ -46,7 +47,8 @@ function Model({ model, entry, stats, maxLatency, picked, onPick, onRetry }) {
           </p>
         ) : (
           <p className="text-[13px] text-muted">
-            {result ? "The API returned no inference timing." : state === "running" ? "Measuring inference…" : "Waiting to measure inference…"}
+            {result ? "The API returned no inference timing." : slow ? SLOW_SERVER
+              : state === "running" ? "Measuring inference…" : "Waiting to measure inference…"}
           </p>
         )}
       </div>
