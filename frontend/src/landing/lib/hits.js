@@ -1,5 +1,4 @@
-/* The dashboard's two demo events, told the way the landing page says them. The figures come
-   from the same demo run the dashboard shows, so the two never disagree. */
+/* The landing page's two illustrative events and their demo figures. */
 import { area, colorOf } from "../../dashboard/land";
 import { demoPrediction, demoScene } from "../../dashboard/mock/demo";
 

@@ -58,7 +58,7 @@ export default function Dashboard() {
   const [layers, setLayers] = useState(() => Object.fromEntries(LAYERS.map(([k]) => [k, true])));
   const analysis = useAnalysis();
   const [asking, setAsking] = useState(false);
-  const chatOpen = asking && CAN_ASK.includes(current);
+  const chatOpen = asking && !!analysis.preset && CAN_ASK.includes(current);
   const [scanY, setScanY] = useState(10);
 
   const navItems = useRef({});
@@ -269,15 +269,25 @@ export default function Dashboard() {
       </aside>
 
       <main aria-label="Dashboard" className={cx("min-h-dvh min-w-0 flex-1 print:visible print:min-h-0", chatOpen && "max-lg:invisible")}>
-        {current === "#overview" && <Overview analysis={analysis} layers={layers} ask={ask} />}
-        {current === "#reports" && <Reports analysis={analysis} ask={ask} />}
-        {current === "#models" && <Models />}
-        {current === SETTINGS && <Settings />}
-        {current === "#events" && <Events analysis={analysis} layers={layers} />}
-        {current === "#map" && <Suspense fallback={null}><MapPage analysis={analysis} layers={layers} ask={ask} /></Suspense>}
+        {!analysis.preset && (
+          <div className="px-8 py-20 max-lg:px-5">
+            <p role="status">{analysis.presetError ? "Couldn’t load the live events." : "Loading live events…"}</p>
+            {analysis.presetError && (
+              <button type="button" onClick={analysis.reloadPresets} className="mt-3 cursor-pointer underline underline-offset-4">Try again</button>
+            )}
+          </div>
+        )}
+        {analysis.preset && <>
+          {current === "#overview" && <Overview analysis={analysis} layers={layers} ask={ask} />}
+          {current === "#reports" && <Reports analysis={analysis} ask={ask} />}
+          {current === "#models" && <Models analysis={analysis} />}
+          {current === SETTINGS && <Settings presets={analysis.presets} />}
+          {current === "#events" && <Events analysis={analysis} layers={layers} />}
+          {current === "#map" && <Suspense fallback={null}><MapPage analysis={analysis} layers={layers} ask={ask} /></Suspense>}
+        </>}
       </main>
 
-      <Chat open={chatOpen} onClose={closeChat} analysis={analysis} />
+      {analysis.preset && <Chat open={chatOpen} onClose={closeChat} analysis={analysis} />}
     </div>
   );
 }

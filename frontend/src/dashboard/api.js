@@ -1,24 +1,48 @@
-// The dashboard's only door to data. It serves the demo for now; to go live, swap these
-// bodies for GET /presets, POST /predict and POST /chat (same shapes, see contract/API_CONTRACT.md).
-import { presets } from "./mock/presets.json";
-import { demoReply } from "./mock/chat";
-import { demoPrediction, demoScene } from "./mock/demo";
+const API_URL = (import.meta.env.VITE_API_URL || "https://api.daerul.tech").replace(/\/+$/, "");
 
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+async function request(path, { body, signal } = {}) {
+  const response = await fetch(API_URL + path, {
+    signal,
+    ...(body && {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error?.message || `The API returned HTTP ${response.status}.`);
+  }
+  return data;
+}
 
-export const PRESETS = presets;
+export async function getPresets(signal) {
+  const { presets } = await request("/presets", { signal });
+  if (!presets?.length) throw new Error("The API returned no presets.");
+  return presets;
+}
 
 export async function predict(presetId, model) {
-  await wait(700);
-  return demoPrediction(presetId, model);
+  const result = await request("/predict", { body: { preset_id: presetId, model } });
+  if (result.preset_id !== presetId || result.model !== model) {
+    throw new Error("The API returned a prediction for a different event or model.");
+  }
+  return result;
 }
 
-// `history` is the conversation so far, as { role, content } turns. The demo answers without it.
 export async function chat({ message, presetId, model, history }) {
-  await wait(600);
-  return demoReply(presetId, model, message);
+  const result = await request("/chat", {
+    body: {
+      message,
+      preset_id: presetId,
+      model,
+      history: history.slice(-6).map(({ role, content }) => ({
+        role, content: Array.from(content).slice(0, 1000).join(""),
+      })),
+    },
+  });
+  if (!result.reply?.trim() || result.grounded_on !== presetId) {
+    throw new Error("The API returned no answer for this event.");
+  }
+  return result;
 }
-
-// The ground to draw: n x n cells, each with a before and after brightness (0-1), a height
-// (0-1) and, if known, whether it was hit. Real photos can be sampled into the same shape.
-export const getScene = (presetId) => demoScene(presetId);

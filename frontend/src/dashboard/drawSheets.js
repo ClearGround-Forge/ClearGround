@@ -5,7 +5,7 @@ import { colorOf, groupOf, LAYER_OF } from "./land";
 
 // The logo's own angles: east runs right and down, south runs left and down
 const EX = 410, EY = 145, SX = -430, SY = 225, WIDE = 840, TALL = 370;
-const TILES = 20, SCAN_MS = 1900;
+const PREVIEW_SIZE = 20, SCAN_MS = 1900;
 const LIFT = { high: 34, medium: 10, low: 6, info: 4 };
 const GLOW = { high: 1, medium: 0.76, low: 0.62, info: 0.8 };
 const HILL = 62;
@@ -25,11 +25,12 @@ const out = (t) => 1 - (1 - t) ** 3;
 // `focus` is the land type to keep lit, or a list of them.
 export function mountSheets(stage, canvas, { scene, still, single = false, onTile, onLayout }) {
   const ctx = canvas.getContext("2d");
-  const { n } = scene, per = n / TILES;
+  let rows = scene?.n ?? PREVIEW_SIZE, cols = rows;
+  let tileRows = rows, tileCols = cols;
   // How far the ground reaches above the sheet's back edges, so hills never leave the stage
   let peak = 0;
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    peak = Math.max(peak, scene.height[j * n + i] * HILL - (i * EY + j * SY) / n);
+  for (let j = 0; j < rows && scene; j++) for (let i = 0; i < cols; i++) {
+    peak = Math.max(peak, scene.height[j * cols + i] * HILL - (i * EY / cols + j * SY / rows));
   }
   let W = 0, H = 0, s = 1, dpr = 1, left = 0, frame = 0, last = 0;
   let result = null, hits = [], startedAt = 0, tile = null;
@@ -39,11 +40,11 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
 
   const px = (u, v) => left + (430 + u * EX + v * SX) * s;
   const py = (u, v) => (u * EY + v * SY) * s;
-  const hill = (i, j) => scene.height[Math.min(n - 1, j) * n + Math.min(n - 1, i)] * HILL * s;
+  const hill = (i, j) => scene ? scene.height[Math.min(rows - 1, j) * cols + Math.min(cols - 1, i)] * HILL * s : 0;
 
   // One diamond on a sheet whose back corner is at height y
   function cell(c, i, j, y, size = 0.84) {
-    const a = (1 - size) / 2, u0 = (i + a) / n, u1 = (i + 1 - a) / n, v0 = (j + a) / n, v1 = (j + 1 - a) / n;
+    const a = (1 - size) / 2, u0 = (i + a) / cols, u1 = (i + 1 - a) / cols, v0 = (j + a) / rows, v1 = (j + 1 - a) / rows;
     c.beginPath();
     c.moveTo(px(u0, v0), y + py(u0, v0));
     c.lineTo(px(u1, v0), y + py(u1, v0));
@@ -59,11 +60,12 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     const c = el.getContext("2d");
     c.scale(dpr, dpr);
     c.fillStyle = "#000";
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) cell(c, i, j, pad - hill(i, j), 1.5);
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
-        const at = j * n + i, slope = (scene.height[at] - scene.height[j * n + Math.max(0, i - 1)]) * 2.2;
-        c.fillStyle = grey(values[at] * (1 + slope) + Math.max(0, slope) * 0.1);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(c, i, j, pad - hill(i, j), 1.5);
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const at = j * cols + i;
+        const slope = scene ? (scene.height[at] - scene.height[j * cols + Math.max(0, i - 1)]) * 2.2 : 0;
+        c.fillStyle = grey((values?.[at] ?? 0.16) * (1 + slope) + Math.max(0, slope) * 0.1);
         cell(c, i, j, pad - hill(i, j));
       }
     }
@@ -77,8 +79,8 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     canvas.width = W * dpr; canvas.height = H * dpr;
     s = Math.min(W / WIDE, single ? (H - 16) / (TALL + peak + LIFT.high) : (H - 34) / (TALL * 1.74 + peak));
     left = (W - WIDE * s) / 2;
-    if (!single) plates.before = plate(scene.before);
-    plates.after = plate(scene.after);
+    if (!single) plates.before = plate(scene?.before);
+    plates.after = plate(scene?.after);
     now.gap = gapTarget();
     wake();
   }
@@ -106,11 +108,11 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   function drawHits(sweep) {
     const top = topOf("after"), a = 0.08;
     for (const c of hits) {
-      const up = out(clamp((sweep * 1.3 - c.j / n) / 0.3));
+      const up = out(clamp((sweep * 1.3 - c.j / rows) / 0.3));
       const strength = up * now.groups[c.group];
       if (strength < 0.01) continue;
       const h = LIFT[c.priority] * s * strength, y = top - hill(c.i, c.j) - h;
-      const u0 = (c.i + a) / n, u1 = (c.i + 1 - a) / n, v0 = (c.j + a) / n, v1 = (c.j + 1 - a) / n;
+      const u0 = (c.i + a) / cols, u1 = (c.i + 1 - a) / cols, v0 = (c.j + a) / rows, v1 = (c.j + 1 - a) / rows;
       ctx.globalAlpha = now.after * clamp(strength * 1.4);
       if (h > 1) {
         face(px(u0, v1), y + py(u0, v1), px(u1, v1), y + py(u1, v1), h, tint(c.color, c.level * 0.42));
@@ -136,8 +138,8 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   function drawTile() {
     if (!tile) return;
     const at = (which, du, dv) => {
-      const u = (tile.col + du) / TILES, v = (tile.row + dv) / TILES;
-      return [px(u, v), topOf(which) + py(u, v) - hill(Math.round(u * n), Math.round(v * n))];
+      const u = (tile.col + du) / tileCols, v = (tile.row + dv) / tileRows;
+      return [px(u, v), topOf(which) + py(u, v) - hill(Math.round(u * cols), Math.round(v * rows))];
     };
     for (const which of ["before", "after"]) {
       line([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([a, b]) => at(which, a, b)), now[which]);
@@ -169,7 +171,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     ctx.clearRect(0, 0, W, H);
     drawPlate("before");
     for (const [u, v] of [[0, 1], [1, 0], [1, 1]]) {   // the corners stay tied together
-      const x = px(u, v), y = py(u, v) - hill(u * n, v * n);
+      const x = px(u, v), y = py(u, v) - hill(u * cols, v * rows);
       line([[x, topOf("after") + y], [x, topOf("before") + y]], 0.22 * Math.min(now.before, now.after), [1, 4]);
     }
     drawPlate("after");
@@ -191,7 +193,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
       if (now[which] < 0.5) continue;
       const dx = (x - left) / s - 430, dy = (y - topOf(which)) / s, det = EX * SY - SX * EY;
       const u = (dx * SY - SX * dy) / det, v = (EX * dy - EY * dx) / det;
-      if (u >= 0 && v >= 0 && u < 1 && v < 1) return { col: Math.floor(u * TILES), row: Math.floor(v * TILES) };
+      if (u >= 0 && v >= 0 && u < 1 && v < 1) return { col: Math.floor(u * tileCols), row: Math.floor(v * tileRows) };
     }
     return null;
   }
@@ -200,9 +202,9 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     tile = next;
     onTile(tile && {
       ...tile,
-      x: px((tile.col + 0.5) / TILES, tile.row / TILES),
-      y: topOf(props.view === "before" ? "before" : "after") + py((tile.col + 0.5) / TILES, tile.row / TILES)
-        - hill(Math.round((tile.col + 0.5) * per), tile.row * per),
+      x: px((tile.col + 0.5) / tileCols, tile.row / tileRows),
+      y: topOf(props.view === "before" ? "before" : "after") + py((tile.col + 0.5) / tileCols, tile.row / tileRows)
+        - hill(Math.round((tile.col + 0.5) * cols / tileCols), Math.round(tile.row * rows / tileRows)),
     });
     wake();
   }
@@ -221,15 +223,23 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     // Give every hit cell its tile's land type; without a cell mask the whole tile counts
     show(next) {
       result = next; hits = []; now.groups = {};
+      tileRows = next?.grid.rows ?? PREVIEW_SIZE;
+      tileCols = next?.grid.cols ?? PREVIEW_SIZE;
+      if (tile) point(null);
+      if (!scene && (rows !== tileRows || cols !== tileCols)) {
+        rows = tileRows;
+        cols = tileCols;
+        size();
+      }
       if (next) {
-        const tiles = new Map(next.geojson.features.map(({ properties: p }) => [p.row * TILES + p.col, p]));
-        for (let j = 0; j < n; j++) {
-          for (let i = 0; i < n; i++) {
-            const p = tiles.get(Math.floor(j / per) * TILES + Math.floor(i / per));
-            if (p?.status !== "affected" || (scene.hit && !scene.hit[j * n + i])) continue;
+        const tiles = new Map(next.geojson.features.map(({ properties: p }) => [p.row * tileCols + p.col, p]));
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            const p = tiles.get(Math.floor(j * tileRows / rows) * tileCols + Math.floor(i * tileCols / cols));
+            if (p?.status !== "affected" || (scene?.hit && !scene.hit[j * cols + i])) continue;
             const group = groupOf(p), priority = p.uncertain ? "low" : p.priority;
             now.groups[group] = 1;
-            hits.push({ i, j, group, priority, color: colorOf(group), level: GLOW[priority] * (0.82 + scene.before[j * n + i] * 0.22) });
+            hits.push({ i, j, group, priority, color: colorOf(group), level: GLOW[priority] * (0.82 + (scene?.before[j * cols + i] ?? 0.16) * 0.22) });
           }
         }
         startedAt = performance.now() + 250;

@@ -1,39 +1,66 @@
-import { useRef, useState } from "react";
-import { PRESETS, predict } from "./api";
-import { getSettings } from "./choices";
+import { useEffect, useRef, useState } from "react";
+import { getPresets, predict } from "./api";
+import { getSettings, saveSettings, useSettings } from "./choices";
 
 const HIT = { flood: "flooded", wildfire: "burned" };
-const IDLE = { result: null, state: "idle" };   // idle | running | failed
+const IDLE = { result: null, state: "idle" };
 
-// The picked event, and the latest run of every event. The pages share both, so a run
-// started on one shows on the others, and switching events never loses a result.
 export function useAnalysis() {
-  const [presetId, setPresetId] = useState(getSettings().event);
+  const { event, model } = useSettings();
+  const [picked, setPicked] = useState(null);
+  const [catalog, setCatalog] = useState({ presets: [], error: null });
+  const [attempt, setAttempt] = useState(0);
   const [runs, setRuns] = useState({});
-  const busy = useRef(new Set());
+  const pending = useRef(new Map());
   const count = useRef(0);
 
-  const run = async (id) => {
-    if (busy.current.has(id)) return;
-    busy.current.add(id);
-    const save = (entry) => setRuns((all) => ({ ...all, [id]: entry }));
+  useEffect(() => {
+    const controller = new AbortController();
+    getPresets(controller.signal).then((presets) => {
+      if (!controller.signal.aborted) setCatalog({ presets, error: null });
+    }).catch((error) => {
+      if (!controller.signal.aborted) setCatalog({ presets: [], error });
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  const { presets, error: presetError } = catalog;
+  const presetId = presets.find((p) => p.id === (picked ?? event))?.id ?? presets[0]?.id;
+
+  const run = async (id, selected = model, fresh = false) => {
+    const key = `${id}:${selected}`;
+    if (!fresh && pending.current.has(key)) return;
     const mine = ++count.current;
+    pending.current.set(key, mine);
+    const save = (entry) => setRuns((all) => ({ ...all, [key]: entry }));
     save({ result: null, state: "running" });
     try {
-      save({ result: { ...(await predict(id, getSettings().model)), run: mine }, state: "idle" });
-    } catch {
-      save({ result: null, state: "failed" });
+      const result = await predict(id, selected);
+      if (pending.current.get(key) === mine) save({ result: { ...result, run: mine }, state: "idle" });
+    } catch (error) {
+      if (pending.current.get(key) === mine) save({ result: null, state: "failed", error: error.message });
+    } finally {
+      if (pending.current.get(key) === mine) pending.current.delete(key);
     }
-    busy.current.delete(id);
   };
 
-  const events = PRESETS.map((preset) => {
-    const { result, state } = runs[preset.id] ?? IDLE;
-    return { preset, word: HIT[preset.hazard], result, state, running: state === "running" };
+  const events = presets.map((preset) => {
+    const entry = runs[`${preset.id}:${model}`] ?? IDLE;
+    return { ...entry, preset, word: HIT[preset.hazard], running: entry.state === "running" };
   });
 
   return {
     ...events.find((e) => e.preset.id === presetId),
-    events, run, pick: setPresetId, analyse: () => run(presetId),
+    presets, presetError, events, model, run, pick: setPicked,
+    analyse: () => run(presetId),
+    switchModel(next) {
+      if (next === getSettings().model) return;
+      saveSettings({ model: next });
+      if (presetId) run(presetId, next, true);
+    },
+    reloadPresets() {
+      setCatalog({ presets: [], error: null });
+      setAttempt((n) => n + 1);
+    },
   };
 }

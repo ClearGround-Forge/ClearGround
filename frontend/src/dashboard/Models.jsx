@@ -3,7 +3,6 @@ import { Cta } from "../components/Buttons";
 import { cx, prefersReducedMotion } from "../theme";
 import { colorOf } from "./land";
 import { BATCH, LAND_SCORES, MODELS, TEST_PHOTOS } from "./modelFacts";
-import { saveSettings, useSettings } from "./choices";
 
 const COLS = 75, ROWS = TEST_PHOTOS / COLS;
 const [full, small] = MODELS;
@@ -60,7 +59,7 @@ function TestSheet({ model, race }) {
   return <canvas ref={canvas} aria-hidden="true" className="block w-full max-md:w-(--w)" style={{ aspectRatio: `${COLS} / ${ROWS}` }} />;
 }
 
-function Model({ model, race, picked }) {
+function Model({ model, race, picked, onPick }) {
   const facts = [
     ["File", `${model.size_mb.toFixed(1)} MB`],
     ["One event, 400 tiles", `${((model.tile_ms * 400) / 1000).toFixed(1)} s`],
@@ -74,11 +73,11 @@ function Model({ model, race, picked }) {
     >
       <TestSheet model={model} race={race} />
       <span className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
-        <span className="text-[20px] leading-tight font-light tracking-[-0.02em]">{model.name}</span>
+        <span className="text-[20px] leading-tight font-light tracking-[-0.02em]">{model.name} <span className="text-[13px] text-muted">{model.id.toUpperCase()}</span></span>
         <span className={cx("flex items-center gap-2 text-[13px] transition-colors duration-160", picked ? "text-fg" : "text-muted group-hover:text-fg")}>
           <input
-            type="radio" name="model" checked={picked} onChange={() => saveSettings({ model: model.id })}
-            aria-label={model.name} className="size-3.5 cursor-pointer appearance-none rounded-full border border-current outline-none checked:border-4"
+            type="radio" name="model" checked={picked} onChange={() => onPick(model.id)}
+            aria-label={`${model.name} (${model.id.toUpperCase()})`} className="size-3.5 cursor-pointer appearance-none rounded-full border border-current outline-none checked:border-4"
           />
           <span aria-hidden="true">{picked ? "In use" : "Use this one"}</span>
         </span>
@@ -94,8 +93,8 @@ function Model({ model, race, picked }) {
   );
 }
 
-export default function Models() {
-  const { model } = useSettings();
+export default function Models({ analysis }) {
+  const { model, preset, result, running, state, error, switchModel } = analysis;
   const [race, setRace] = useState(0);
 
   return (
@@ -116,11 +115,16 @@ export default function Models() {
       <fieldset className="my-auto min-w-0 py-7">
         <legend className="sr-only">Model for new runs</legend>
         <div className="flex gap-14 max-lg:gap-8 max-md:flex-col max-md:gap-12">
-          {MODELS.map((m) => <Model key={m.id} model={m} race={race} picked={model === m.id} />)}
+          {MODELS.map((m) => <Model key={m.id} model={m} race={race} picked={model === m.id} onPick={switchModel} />)}
         </div>
         <p className="mt-4 text-[13px] leading-[1.6] text-muted">
           Each square is a test photo, read at real speed. Black ones were wrong. A bigger sheet is a bigger file.
-          <span className="block">Your choice counts from the next run. For now the demo gives the same results with both.</span>
+          <span className="block">Switching models runs a new analysis for {preset.name}.</span>
+        </p>
+        <p role="status" className="mt-3 text-[13px] text-muted">
+          {running ? `Running ${model.toUpperCase()}…`
+            : state === "failed" ? <>{error} <button type="button" onClick={analysis.analyse} className="cursor-pointer underline">Try again</button></>
+            : result && `${result.model.toUpperCase()} inference took ${Math.round(result.timing.ml_ms)} ms · ${result.benchmarks.live.n_tiles} tiles classified`}
         </p>
       </fieldset>
 

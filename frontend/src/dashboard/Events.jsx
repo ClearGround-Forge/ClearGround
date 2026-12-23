@@ -1,22 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cta } from "../components/Buttons";
 import { cx, prefersReducedMotion } from "../theme";
-import { getScene } from "./api";
 import { mountSheets } from "./drawSheets";
 import { LAYER_OF, area, colorOf, day } from "./land";
-import { Split } from "./parts";
+import { Split, predictionWarning } from "./parts";
 
 // The event's ground as one sheet. What was hit rises off it after a run.
-function Ground({ id, result, layers, focus }) {
+function Ground({ result, layers, focus }) {
   const stage = useRef(null), canvas = useRef(null), sheet = useRef(null);
-  const scene = useMemo(() => getScene(id), [id]);
 
   useEffect(() => {
-    sheet.current = mountSheets(stage.current, canvas.current, { scene, still: prefersReducedMotion(), single: true });
+    sheet.current = mountSheets(stage.current, canvas.current, { still: prefersReducedMotion(), single: true });
     return () => sheet.current.stop();
-  }, [scene]);
-  useEffect(() => { sheet.current.show(result); }, [result, scene]);
-  useEffect(() => { sheet.current.set({ layers, focus }); }, [layers, focus, scene]);
+  }, []);
+  useEffect(() => { sheet.current.show(result); }, [result]);
+  useEffect(() => { sheet.current.set({ layers, focus }); }, [layers, focus]);
 
   return (
     <div ref={stage} className="relative min-h-[250px] flex-1">
@@ -34,7 +32,7 @@ function Event({ event, layers, focus, setFocus, largest, onOpen }) {
   return (
     <li className="flex min-w-0 flex-col">
       <a href="#overview" onClick={onOpen} className="group flex flex-1 flex-col">
-        <Ground id={preset.id} result={result} layers={layers} focus={focus} />
+        <Ground result={result} layers={layers} focus={focus} />
         <h2 className="mt-5 text-[20px] leading-tight font-light tracking-[-0.02em] decoration-white/40 decoration-1 underline-offset-6 group-hover:underline">
           {preset.name}
         </h2>
@@ -122,7 +120,7 @@ export default function Events({ analysis, layers }) {
             </button>
           ))}
         </div>
-        <p className="flex-none">Demo data, invented results</p>
+        <p className="flex-none">{[...new Set(done.map((e) => predictionWarning(e.result)).filter(Boolean))].join(" ")}</p>
       </footer>
     </div>
   );

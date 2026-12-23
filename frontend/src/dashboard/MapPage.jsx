@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cx, prefersReducedMotion } from "../theme";
 import { mountMap } from "./drawMap";
 import { area, readTile, spot } from "./land";
-import { EventHeader, HitList } from "./parts";
+import { EventHeader, HitList, predictionWarning } from "./parts";
 
 // Room the header, the list and the totals take from the map. On a phone they sit around it.
 const padding = () => (matchMedia("(max-width: 860px)").matches
@@ -104,6 +104,7 @@ export default function MapPage({ analysis, layers, ask }) {
 
       <EventHeader
         preset={preset}
+        presets={analysis.presets}
         running={running}
         ask={ask}
         onPick={analysis.pick}
@@ -122,14 +123,15 @@ export default function MapPage({ analysis, layers, ask }) {
               </span>
             ) : (
               <span className="text-[18px] leading-[1.5] font-light">
-                {state === "failed" ? "The analysis didn’t finish. Run it again."
+                {state === "failed" ? `${analysis.error} Run the analysis again.`
                   : running ? "Checking the area…"
                   : "Run the analysis to see what was hit."}
               </span>
             )}
           </p>
           <p className="mt-2 text-[13px] leading-[1.6] text-muted">
-            {broken ? "The street map didn’t load. The results are still in place." : "Real map, invented results"}
+            {broken && "The street map didn’t load. "}
+            {predictionWarning(result)}
             {hidden > 0 && (
               <span className="ml-3 inline-flex items-center gap-2">
                 <span aria-hidden="true" className="size-2.5 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/.6)_0_1px,transparent_1px_3px)]" />
