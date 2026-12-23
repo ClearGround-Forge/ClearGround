@@ -75,15 +75,33 @@ def _tile_bboxes(bbox: list[float], n_tiles: int) -> list[list[float]]:
         for i in range(n_tiles)
     ]
 
-def _harmonize_s2_l2a(band: np.ndarray, offset: float = 1000.0) -> np.ndarray:
-    arr = band.astype(np.float32)
+RGB_SCALE_MAX = 3000.0
+
+
+def _harmonize_s2_l2a(
+    band: np.ndarray,
+    offset: float = 1000.0,
+    processing_baseline: str | None = None,
+) -> np.ndarray:
+    """Subtract Sentinel-2 L2A +1000 DN offset (baseline 04.00+) while keeping 0 as no-data."""
+    arr = band.astype(np.float32, copy=True)
     valid = arr > 0
     if not np.any(valid):
         return arr
-    if np.nanmedian(arr[valid]) > offset:
-        arr = np.where(valid, np.clip(arr - offset, 0.0, None), 0.0)
-    return arr
 
+    should_subtract = False
+    if processing_baseline:
+        try:
+            should_subtract = float(processing_baseline) >= 4.0
+        except ValueError:
+            should_subtract = False
+
+    if not should_subtract:
+        should_subtract = float(np.nanmedian(arr[valid])) > offset
+
+    if should_subtract:
+        arr[valid] = np.clip(arr[valid] - offset, 0.0, None)
+    return arr
 
 
 def _fetch_real_tiles_rgb(
@@ -132,6 +150,7 @@ def _fetch_real_tiles_rgb(
                 for t_idx, tb in enumerate(tile_boxes):
                     minx, miny, maxx, maxy = transform_bounds("EPSG:4326", src.crs, *tb, densify_pts=21)
                     window = src.window(minx, miny, maxx, maxy)
+                    baseline = (item.properties or {}).get("s2:processing_baseline")
                     data = _harmonize_s2_l2a(
                         src.read(
                             1,
@@ -140,9 +159,10 @@ def _fetch_real_tiles_rgb(
                             resampling=Resampling.bilinear,
                             boundless=True,
                             fill_value=0,
-                        )
+                        ),
+                        processing_baseline=baseline,
                     )
-                    scaled = np.clip((data / 2500.0) * 255.0, 0, 255).astype(np.uint8)
+                    scaled = np.clip((data / RGB_SCALE_MAX) * 255.0, 0, 255).astype(np.uint8)
                     chips[t_idx, :, :, band_idx] = scaled
 
         return chips, f"stac_cog:{item.id}"
