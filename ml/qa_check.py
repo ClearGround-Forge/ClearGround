@@ -5,10 +5,10 @@ Usage:
     python -m ml.qa_check
 
     # Real Sentinel-2 preset tiles (excluding cloud_masked tiles via gis_result.json):
-    python -m ml.qa_check --tiles data/samples/<preset_id>/tiles_rgb.npz --gis-json data/samples/<preset_id>/gis_result.json
+    python -m ml.qa_check --tiles data/cache/<preset_id>/tiles_rgb.npz --gis-json data/cache/<preset_id>/gis_result.json
 
     # Optional EuroSAT reference comparison (>15% per-channel mean/std drift flag):
-    python -m ml.qa_check --tiles data/samples/<preset_id>/tiles_rgb.npz --ref-tiles path/to/eurosat_val.npy
+    python -m ml.qa_check --tiles data/cache/<preset_id>/tiles_rgb.npz --ref-tiles path/to/eurosat_val.npy
 """
 
 from __future__ import annotations
@@ -120,7 +120,11 @@ def _filter_cloud_masked(tiles: np.ndarray, gis_json_path: Path) -> tuple[np.nda
         )
 
     keep_mask = np.array(
-        [f.get("properties", {}).get("status") != "cloud_masked" for f in features],
+        [
+            ((f.get("properties") or {}).get("status") != "cloud_masked")
+            and not bool((f.get("properties") or {}).get("cloud_masked", False))
+            for f in features
+        ],
         dtype=bool,
     )
     excluded = int((~keep_mask).sum())
