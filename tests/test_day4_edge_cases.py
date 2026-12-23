@@ -41,9 +41,9 @@ def test_open_water_ocean_mndwi_behavior():
 @pytest.mark.parametrize(
     "bad_bbox",
     [
-        [-190.0, 9.0, -83.0, 10.0],    # lon fuera de rango
-        [-83.0, -95.0, -82.0, 10.0],   # lat fuera de rango
-        [-83.0, 10.0, -83.0, 10.0],    # área cero
+        [-190.0, 9.0, -83.0, 10.0],    
+        [-83.0, -95.0, -82.0, 10.0],   
+        [-83.0, 10.0, -83.0, 10.0],    
         [float("nan"), 9.0, -83.0, 10.0],
     ],
 )
@@ -119,6 +119,6 @@ def test_harmonize_s2_l2a_offset_and_nodata():
     assert out[0, 2] == 100.0
     assert out[1, 1] == 1000.0
 
-    # Sin baseline explícito, debe detectar el offset por mediana > 1000
+    
     out_fb = _harmonize_s2_l2a(raw, processing_baseline=None)
     assert np.array_equal(out, out_fb)
