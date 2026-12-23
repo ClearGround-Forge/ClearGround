@@ -100,7 +100,7 @@ export default function Detects() {
       <div className="mt-5 flex items-start justify-between gap-x-10 gap-y-5 text-[13px] leading-[1.6] text-muted max-md:flex-col">
         <p>
           {rest && <span className="block">{rest}</span>}
-          {place}. Demo data, invented results.
+          {place}. Illustrative example.
         </p>
         <a href="dashboard.html" className="flex-none text-[15px] text-fg underline decoration-white/30 underline-offset-4 transition-colors duration-160 hover:decoration-fg">
           Open the dashboard

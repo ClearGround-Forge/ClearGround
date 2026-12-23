@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cx, prefersReducedMotion } from "../theme";
-import { chat } from "./api";
+import { chat, SLOW_SERVER } from "./api";
 import { TIP, groundFor, mountGround } from "./drawGround";
 import { LAYER_OF, area, colorOf } from "./land";
+import { predictionWarning } from "./parts";
 
 const NEW = { turns: [], state: "idle" };   // idle | waiting | failed
 
@@ -23,7 +24,7 @@ const MINE = "w-fit max-w-[85%] rounded-2xl rounded-br-[3px] border px-3.5 py-2 
 
 // The ground does the talking. It is scanned while an answer is on its way (no text yet), then
 // the tiles the answer names stand up, and the words hang from its front corner.
-function Reply({ text, result, play = false }) {
+function Reply({ text, result, provider, slow, play = false }) {
   const canvas = useRef(null), ground = useRef(null);
   const live = useRef(play || !text);         // an answer that was already here doesn't perform again
   const about = text && groundFor(text, result), bare = text && !about;
@@ -42,7 +43,8 @@ function Reply({ text, result, play = false }) {
         {!bare && <span aria-hidden="true" className="absolute -top-[5px] size-3 rotate-45 rounded-tl-[3px] bg-[#1b1b1b]" style={{ left: TIP - 6 }} />}
         {text
           ? <p className={cx("wrap-anywhere whitespace-pre-line", live.current && "animate-rise motion-reduce:animate-none")}><Words text={text} /></p>
-          : <p className="text-muted">Reading the ground…</p>}
+          : <p className="text-muted">{slow ? SLOW_SERVER : "Reading the ground…"}</p>}
+        {provider && <p className="mt-1 text-[12px] text-muted">{provider}</p>}
       </div>
     </div>
   );
@@ -56,7 +58,7 @@ export default function Chat({ open, onClose, analysis }) {
   const [draft, setDraft] = useState("");
   const [visit, setVisit] = useState(0);      // the greeting plays each time the chat opens
   const input = useRef(null), closeBtn = useRef(null), scroller = useRef(null), question = useRef(null);
-  const { turns, state } = threads[result?.run] ?? NEW;
+  const { turns, state, slow, error } = threads[result?.run] ?? NEW;
   const waiting = state === "waiting";
 
   // With a mouse, start typing at once. On a phone that would throw the keyboard over the questions.
@@ -69,17 +71,27 @@ export default function Chat({ open, onClose, analysis }) {
     if (question.current) scroller.current.scrollTo({ top: question.current.offsetTop - 24, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [turns, state]);
 
-  const ask = async (text, history = turns) => {
-    const message = text.trim(), { run, model } = result;
-    if (!message || waiting) return;
+  const ask = async (text) => {
+    const message = text.trim();
+    if (!result || !message || waiting) return;
+    const { run, model } = result;
+    const history = state === "failed" ? turns.slice(0, -1) : turns;
     const save = (entry) => setThreads((all) => ({ ...all, [run]: entry }));
     const asked = [...history, { role: "user", content: message }];
     save({ turns: asked, state: "waiting" });
     try {
-      const { reply } = await chat({ message, presetId: preset.id, model, history });
-      save({ turns: [...asked, { role: "assistant", content: reply }], state: "idle" });
-    } catch {
-      save({ turns: asked, state: "failed" });
+      const { reply, provider, fallback } = await chat({
+        message, presetId: preset.id, model, history,
+        onSlow: () => save({ turns: asked, state: "waiting", slow: true }),
+      });
+      const attribution = fallback ? "Backend summary · Gemini unavailable"
+        : provider === "gemini" ? "Gemini" : "Backend reply";
+      save({
+        turns: [...asked, { role: "assistant", content: reply, attribution }],
+        state: "idle",
+      });
+    } catch (error) {
+      save({ turns: asked, state: "failed", error: error.message });
     }
   };
   const submit = (e) => {
@@ -136,13 +148,13 @@ export default function Chat({ open, onClose, analysis }) {
                   {(waiting ? [...turns, { role: "assistant" }] : turns).map((t, i) => (t.role === "user" ? (
                     <p key={`${result.run}-${i}`} ref={i === lastQuestion ? question : null} className={cx(MINE, "mb-5 ml-auto animate-rise border-fg bg-fg wrap-anywhere text-bg motion-reduce:animate-none")}>{t.content}</p>
                   ) : (
-                    <Reply key={`${result.run}-${i}`} result={result} text={t.content} />
+                    <Reply key={`${result.run}-${i}`} result={result} text={t.content} provider={t.attribution} slow={slow} />
                   )))}
                 </div>
                 {state === "failed" && (
                   <p className="-mt-3 mb-7 text-right text-[13px] text-muted">
-                    No answer came back.{" "}
-                    <button type="button" onClick={() => ask(turns.at(-1).content, turns.slice(0, -1))} className="cursor-pointer text-fg underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                    <span role="status">{error}</span>{" "}
+                    <button type="button" onClick={() => ask(turns.at(-1).content)} className="cursor-pointer text-fg underline decoration-white/40 underline-offset-4 hover:decoration-white">
                       Ask again
                     </button>
                   </p>
@@ -171,7 +183,7 @@ export default function Chat({ open, onClose, analysis }) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-[18px]"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
               </button>
             </form>
-            {result.warnings?.includes("MOCK DATA") && <p className="mt-3 text-[12px] leading-[1.5] text-muted">Demo answers, about invented results</p>}
+            {predictionWarning(result) && <p className="mt-3 text-[12px] leading-[1.5] text-muted">{predictionWarning(result)}</p>}
           </>
         ) : (
           <p className="mt-7 text-[16px] leading-[1.6] font-light">

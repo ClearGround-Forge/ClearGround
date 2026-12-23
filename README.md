@@ -2,16 +2,15 @@
 
 ClearGround turns pre- and post-disaster satellite imagery into a prioritized
 view of affected infrastructure and land cover. It includes a React landing
-page and dashboard, plus a FastAPI service with mock flood and wildfire presets.
+page and dashboard, plus a FastAPI service for flood and wildfire presets.
 
-> The current backend runs with deterministic mock data by default. Live GIS,
-> Sentinel-2, and ONNX inference will replace the mock path as model and data
-> assets are added.
+The dashboard defaults to the hosted API for live model inference and chat.
+The local FastAPI service defaults to deterministic mock data.
 
 ## Features
 
 - Flood and wildfire scenario presets
-- 20 × 20 satellite-style tile grids
+- Tile grids sized by the prediction response
 - Affected, clear, and cloud-masked tile states
 - Residential, industrial, highway, crop, pasture, forest, and river land-cover
   labels
@@ -65,6 +64,9 @@ npm run dev
 
 - Landing page: `http://localhost:5173`
 - Dashboard: `http://localhost:5173/dashboard.html`
+
+To use the local API, set `VITE_API_URL=http://localhost:8000` in
+`frontend/.env.local` before starting Vite. The hosted API needs no local backend.
 
 ## Environment variables
 

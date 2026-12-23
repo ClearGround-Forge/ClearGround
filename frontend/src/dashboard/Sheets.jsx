@@ -20,12 +20,12 @@ function SheetLabel({ ref, name, date, receipt, view, setView }) {
     >
       <span className="block text-[15px] text-fg decoration-white/40 underline-offset-4 group-hover:underline">{name}</span>
       {day(date)}
-      {receipt && <span className="block whitespace-nowrap">{receipt.scene_cloud_pct}% cloud · {receipt.mgrs_tile}</span>}
+      {receipt?.mgrs_tile && <span className="block whitespace-nowrap">{receipt.scene_cloud_pct}% cloud · {receipt.mgrs_tile}</span>}
     </button>
   );
 }
 
-export default function Sheets({ scene, preset, result, running, layers, focus, word }) {
+export default function Sheets({ preset, result, running, layers, focus, word }) {
   const stage = useRef(null), canvas = useRef(null), sheets = useRef(null);
   const before = useRef(null), after = useRef(null);
   const [view, setView] = useState("both");
@@ -34,7 +34,7 @@ export default function Sheets({ scene, preset, result, running, layers, focus, 
   useEffect(() => {
     const at = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
     sheets.current = mountSheets(stage.current, canvas.current, {
-      scene, still: prefersReducedMotion(), onTile: setTile,
+      still: prefersReducedMotion(), onTile: setTile,
       // Tuck each label into the empty corner beside its sheet
       onLayout: ({ x, ...y }) => {
         const a = after.current, b = before.current;
@@ -44,19 +44,19 @@ export default function Sheets({ scene, preset, result, running, layers, focus, 
       },
     });
     return () => sheets.current.stop();
-  }, [scene]);
+  }, []);
 
-  useEffect(() => { sheets.current.show(result); }, [result, scene]);
+  useEffect(() => { sheets.current.show(result); }, [result]);
   useEffect(() => {
     sheets.current.set({ apart: running || !!result, view, focus, layers });
-  }, [running, result, view, focus, layers, scene]);
+  }, [running, result, view, focus, layers]);
   useEffect(() => { if (running) setView("both"); }, [running]);
 
   const p = tile && result?.geojson.features.find((f) => f.properties.row === tile.row && f.properties.col === tile.col)?.properties;
   const text = p && readTile(p, word);
   return (
     <div ref={stage} className="relative h-full min-h-0 touch-pan-y select-none">
-      <canvas ref={canvas} role="img" aria-label={`${preset.name}: the ground before and after, as two stacked sheets`} className="absolute inset-0 size-full" />
+      <canvas ref={canvas} role="img" aria-label={`${preset.name}: schematic before and after tile grids`} className="absolute inset-0 size-full" />
       <SheetLabel ref={after} name="After" date={preset.after_date} receipt={result?.receipts.after} view={view} setView={setView} />
       <SheetLabel ref={before} name="Before" date={preset.before_date} receipt={result?.receipts.before} view={view} setView={setView} />
       {text && (

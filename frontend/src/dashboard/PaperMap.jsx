@@ -1,30 +1,16 @@
-import { useEffect, useRef } from "react";
 import { edges } from "./firstPlaces";
 import { colorOf, groupOf } from "./land";
 
 const SCALE_KM = 2;
 
-/* The report's map: the ground before, in pale ink, with every hit square on top, sized by
-   how much of it was hit. Squares are placed by their coordinates. North is up. */
-export default function PaperMap({ scene, preset, result, places }) {
-  const canvas = useRef(null);
-  const [west, south, east, north] = preset.bbox;
+/* Report tiles are placed by their coordinates. North is up. */
+export default function PaperMap({ preset, result, places }) {
+  const [west, south, east, north] = result.bbox;
   const kmWide = (east - west) * 111.32 * Math.cos(((south + north) / 2) * (Math.PI / 180));
   const kmTall = (north - south) * 111.32;
   const W = 1000, H = (W * kmTall) / kmWide;
   const x = (lon) => ((lon - west) / (east - west)) * W;
   const y = (lat) => ((north - lat) / (north - south)) * H;
-
-  useEffect(() => {
-    const { n, before } = scene, el = canvas.current;
-    el.width = el.height = n;
-    const ctx = el.getContext("2d"), image = ctx.createImageData(n, n);
-    before.forEach((v, i) => {
-      const ink = 206 + Math.min(1, v * 1.15) * 47;
-      image.data.set([ink, ink, ink, 255], i * 4);
-    });
-    ctx.putImageData(image, 0, 0);
-  }, [scene]);
 
   const tiles = result.geojson.features.map((f) => {
     const [w, s, e, n] = edges(f);
@@ -33,13 +19,14 @@ export default function PaperMap({ scene, preset, result, places }) {
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
-      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full [image-rendering:pixelated]" />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of ${preset.name}: what was hit, with the places to check first numbered`} className="absolute inset-0 size-full">
         <defs>
           <pattern id="cloud" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <path d="M0 0V12" stroke="#111" strokeOpacity=".55" strokeWidth="4" />
           </pattern>
         </defs>
+        <rect width={W} height={H} fill="#f3f3f3" />
+        {tiles.map((t) => <rect key={t.p.tile_id} x={t.x} y={t.y} width={t.w} height={t.h} fill="none" stroke="#ccc" />)}
         {tiles.map((t) => {
           if (t.p.status === "cloud_masked") return <rect key={t.p.tile_id} x={t.x} y={t.y} width={t.w} height={t.h} fill="url(#cloud)" />;
           if (t.p.status !== "affected") return null;

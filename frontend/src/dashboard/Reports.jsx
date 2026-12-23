@@ -1,14 +1,13 @@
 import { useEffect, useMemo } from "react";
 import { Logo } from "../components/Logo";
 import { cx } from "../theme";
-import { getScene } from "./api";
+import { SLOW_SERVER } from "./api";
 import { firstPlaces } from "./firstPlaces";
 import { area, colorOf, day, spot } from "./land";
 import PaperMap from "./PaperMap";
-import { EventHeader } from "./parts";
+import { EventHeader, predictionWarning } from "./parts";
 
 const URGENCY = { high: "High", medium: "Medium", low: "Low", info: "For information" };
-const clock = (iso) => `${new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
 
 const Swatch = ({ land }) => <span aria-hidden="true" className="mr-2 inline-block size-2" style={{ background: colorOf(land) }} />;
 
@@ -36,11 +35,10 @@ function Table({ title, head, rows, className }) {
 // The same sheet on screen and on paper. Print shortens the entrance instead of removing it,
 // because removing it would play it again when the print window closes.
 function Paper({ preset, word, result }) {
-  const scene = useMemo(() => getScene(preset.id), [preset.id]);
   const places = useMemo(() => firstPlaces(result), [result]);
   const { summary, brief, receipts } = result;
   const hidden = summary.cloud_masked_km2, checked = summary.total_km2 - hidden;
-  const mock = result.warnings?.includes("MOCK DATA");
+  const warning = predictionWarning(result);
 
   return (
     <article
@@ -49,7 +47,7 @@ function Paper({ preset, word, result }) {
     >
       <div className="flex items-center justify-between gap-4 border-b border-black pb-3">
         <span className="flex items-center gap-2 text-[14px]"><Logo strokeWidth={40} className="w-[22px]" />ClearGround</span>
-        {mock && <strong className="text-right font-medium">Demo data, invented results</strong>}
+        {warning && <strong className="text-right font-medium">{warning}</strong>}
       </div>
 
       <h2 className="mt-7 text-[18px] font-normal print:mt-4">{preset.name}</h2>
@@ -63,7 +61,7 @@ function Paper({ preset, word, result }) {
 
       <div className="mt-7 grid grid-cols-[1.15fr_1fr] items-start gap-9 @max-[600px]:grid-cols-1 print:mt-4 print:grid-cols-[0.82fr_1fr]">
         <figure className="break-inside-avoid">
-          <PaperMap scene={scene} preset={preset} result={result} places={places} />
+          <PaperMap preset={preset} result={result} places={places} />
           <figcaption className="mt-2 text-[12px] text-[#666]">
             North is up. Bigger squares were hit harder.{hidden > 0 && " Striped squares were under cloud."}
           </figcaption>
@@ -93,17 +91,15 @@ function Paper({ preset, word, result }) {
       <Table
         className="mt-8 print:mt-5"
         title="Satellite images used"
-        head={["Sentinel-2", "Taken", "Cloud in image", "Tile"]}
+        head={["Sentinel-2", "Scene ID", "Cloud in image"]}
         rows={["before", "after"].map((k) => {
           const r = receipts[k];
-          return [k, k === "before" ? "Before" : "After", <>{day(r.datetime)}<span className="max-md:hidden">, {clock(r.datetime)}</span></>, `${r.scene_cloud_pct}%`, r.mgrs_tile];
+          return [k, k === "before" ? "Before" : "After", <span className="whitespace-normal wrap-anywhere">{r.scene_id || "Unavailable"}</span>, r.mgrs_tile ? `${r.scene_cloud_pct}%` : "Unavailable"];
         })}
       />
 
       <p className="mt-6 max-w-[80ch] text-[12px] text-[#666] print:mt-4">
-        {mock
-          ? "The place is real. The damage and the image details are made up for this demo, so don’t use this report to make decisions."
-          : `Found by comparing two satellite images, with land types named by the ${result.model === "fp32" ? "full" : "small"} model. Confirm on the ground before acting.`}
+        Land cover classified by the {result.model === "fp32" ? "full" : "small"} model. Confirm on the ground before acting.
         {" "}Urgency follows the land type, not how badly each place was hit.
       </p>
     </article>
@@ -111,7 +107,7 @@ function Paper({ preset, word, result }) {
 }
 
 export default function Reports({ analysis, ask }) {
-  const { preset, word, result, state, running } = analysis;
+  const { preset, word, result, state, running, slow } = analysis;
 
   // The browser suggests the page title as the PDF's file name
   useEffect(() => {
@@ -127,16 +123,18 @@ export default function Reports({ analysis, ask }) {
     <div className="mx-auto flex min-h-dvh max-w-[1480px] flex-col px-8 pt-7 pb-14 max-lg:px-5 max-lg:pt-20 print:block print:min-h-0 print:p-0">
       <EventHeader
         preset={preset}
+        presets={analysis.presets}
         running={running}
         ask={ask}
         onPick={analysis.pick}
         onRun={result ? () => print() : analysis.analyse}
-        action={result ? "Print or save PDF" : undefined}
+        action={result ? "Print or save PDF" : state === "failed" ? "Try again" : undefined}
         className="print:hidden"
       />
       <p role="status" className={cx(result ? "sr-only" : "m-auto py-20 text-center text-[18px] leading-[1.5] font-light", "print:hidden")}>
         {result ? "The report is ready."
-          : state === "failed" ? "The analysis didn’t finish. Run it again."
+          : state === "failed" ? analysis.error
+          : slow ? SLOW_SERVER
           : running ? "Writing the report…"
           : "Run the analysis to write this event’s report."}
       </p>

@@ -1,11 +1,18 @@
 /* The pieces the pages share */
 import { Cta } from "../components/Buttons";
 import { cx } from "../theme";
-import { PRESETS } from "./api";
 import { LAYER_OF, area, colorOf } from "./land";
 
+export function predictionWarning(result) {
+  return result?.warnings?.map((warning) => {
+    if (warning === "HAZARD PLACEHOLDER") return "Damage figures use placeholder hazard data.";
+    if (warning === "MOCK DATA") return "Demo data.";
+    return warning;
+  }).join(" ");
+}
+
 // The event's name is the page title and the picker
-function PresetPicker({ preset, onPick }) {
+function PresetPicker({ preset, presets, onPick }) {
   return (
     <div className="relative w-fit max-w-full rounded-md has-focus-visible:outline-[1.5px] has-focus-visible:outline-offset-4 has-focus-visible:outline-fg">
       <h1 className="flex items-center gap-2 text-[26px] leading-tight font-light tracking-[-0.025em] max-md:text-[22px]">
@@ -20,17 +27,17 @@ function PresetPicker({ preset, onPick }) {
         onChange={(e) => onPick(e.target.value)}
         className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0 scheme-dark"
       >
-        {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        {presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
     </div>
   );
 }
 
-export function EventHeader({ preset, running, onPick, onRun, action = "Run analysis", ask, className }) {
+export function EventHeader({ preset, presets, running, onPick, onRun, action = "Run analysis", ask, className }) {
   return (
     <header className={cx("flex items-start justify-between gap-x-8 gap-y-5 max-md:flex-col max-md:items-stretch", className)}>
       <div className="min-w-0">
-        <PresetPicker preset={preset} onPick={onPick} />
+        <PresetPicker preset={preset} presets={presets} onPick={onPick} />
         <p className="mt-1.5 text-muted">{preset.description}</p>
       </div>
       <div className="flex flex-none gap-2.5">

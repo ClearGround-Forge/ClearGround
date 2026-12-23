@@ -119,7 +119,7 @@ export default function Docs() {
             ? <span className="text-fg">{ROWS[at[0]][at[1]].says}</span>
             : <>This is the Thessaly flood demo, one <span className="xl:hidden">letter</span><span className="max-xl:hidden">word</span> for each 640-metre square. The bright ones are flooded.</>}
         </p>
-        <Ghost href={`${import.meta.env.BASE_URL}dashboard.html#map`} className="flex-none">Try the demo here</Ghost>
+        <Ghost href={`${import.meta.env.BASE_URL}dashboard.html#map`} className="flex-none">Open the live map</Ghost>
       </div>
     </Section>
   );

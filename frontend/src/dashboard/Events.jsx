@@ -1,22 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cta } from "../components/Buttons";
 import { cx, prefersReducedMotion } from "../theme";
-import { getScene } from "./api";
+import { SLOW_SERVER } from "./api";
 import { mountSheets } from "./drawSheets";
 import { LAYER_OF, area, colorOf, day } from "./land";
-import { Split } from "./parts";
+import { Split, predictionWarning } from "./parts";
 
 // The event's ground as one sheet. What was hit rises off it after a run.
-function Ground({ id, result, layers, focus }) {
+function Ground({ result, layers, focus }) {
   const stage = useRef(null), canvas = useRef(null), sheet = useRef(null);
-  const scene = useMemo(() => getScene(id), [id]);
 
   useEffect(() => {
-    sheet.current = mountSheets(stage.current, canvas.current, { scene, still: prefersReducedMotion(), single: true });
+    sheet.current = mountSheets(stage.current, canvas.current, { still: prefersReducedMotion(), single: true });
     return () => sheet.current.stop();
-  }, [scene]);
-  useEffect(() => { sheet.current.show(result); }, [result, scene]);
-  useEffect(() => { sheet.current.set({ layers, focus }); }, [layers, focus, scene]);
+  }, []);
+  useEffect(() => { sheet.current.show(result); }, [result]);
+  useEffect(() => { sheet.current.set({ layers, focus }); }, [layers, focus]);
 
   return (
     <div ref={stage} className="relative min-h-[250px] flex-1">
@@ -28,13 +27,13 @@ function Ground({ id, result, layers, focus }) {
 const LINK = "text-muted underline decoration-transparent underline-offset-4 transition-colors duration-160 hover:text-fg hover:decoration-white/40";
 
 function Event({ event, layers, focus, setFocus, largest, onOpen }) {
-  const { preset, word, result, state, running } = event;
+  const { preset, word, result, state, running, slow, error } = event;
   const lines = result?.brief.lines;
   const size = !result ? 0 : focus ? lines.find((l) => l.land_cover === focus)?.affected_km2 ?? 0 : result.summary.affected_km2;
   return (
     <li className="flex min-w-0 flex-col">
       <a href="#overview" onClick={onOpen} className="group flex flex-1 flex-col">
-        <Ground id={preset.id} result={result} layers={layers} focus={focus} />
+        <Ground result={result} layers={layers} focus={focus} />
         <h2 className="mt-5 text-[20px] leading-tight font-light tracking-[-0.02em] decoration-white/40 decoration-1 underline-offset-6 group-hover:underline">
           {preset.name}
         </h2>
@@ -43,14 +42,14 @@ function Event({ event, layers, focus, setFocus, largest, onOpen }) {
         {day(preset.before_date)} to {day(preset.after_date)}
         <a href="#map" onClick={onOpen} aria-label={`${preset.name} on the map`} className={LINK}>See on map</a>
       </p>
-      <p role="status" className="mt-5 flex h-9 items-end">
+      <p role="status" className="mt-5 flex min-h-9 items-end">
         {result ? (
           <span key={result.run} className="animate-rise text-[34px] leading-none font-light tracking-[-0.04em] whitespace-nowrap tabular-nums motion-reduce:animate-none">
             {area(size)} <span className="text-muted">{focus ?? word}</span>
           </span>
         ) : (
           <span className="text-[16px] leading-[1.5] font-light text-muted">
-            {state === "failed" ? "The analysis didn’t finish. Run it again." : running ? "Comparing before and after…" : "Not analysed yet"}
+            {state === "failed" ? error : slow ? SLOW_SERVER : running ? "Comparing before and after…" : "Not analysed yet"}
           </span>
         )}
       </p>
@@ -92,7 +91,7 @@ export default function Events({ analysis, layers }) {
           <p className="mt-1.5 text-muted">Open one, or run them all and compare.</p>
         </div>
         <Cta size="md" onClick={runAll} aria-disabled={running} className="flex-none justify-center aria-disabled:opacity-60">
-          {running ? "Running…" : "Run all"}
+          {running ? "Running…" : events.some((e) => e.state === "failed") ? "Retry unfinished runs" : "Run all"}
         </Cta>
       </header>
 
@@ -122,7 +121,7 @@ export default function Events({ analysis, layers }) {
             </button>
           ))}
         </div>
-        <p className="flex-none">Demo data, invented results</p>
+        <p className="flex-none">{[...new Set(done.map((e) => predictionWarning(e.result)).filter(Boolean))].join(" ")}</p>
       </footer>
     </div>
   );
