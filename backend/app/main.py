@@ -38,11 +38,12 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 @app.get("/health")
 def health():
+    models = {"fp32": True, "int8": True} if MOCK_MODE else live.models_ready()
     return {
-        "status": "ok",
+        "status": "ok" if all(models.values()) else "degraded",
         "version": os.getenv("VERSION", "dev"),
         "mode": "mock" if MOCK_MODE else "live",
-        "models": {"fp32": True, "int8": True} if MOCK_MODE else live.models_ready(),
+        "models": models,
     }
 
 
@@ -90,13 +91,14 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     preset_id: str
     model: str = "int8"
-    history: list[ChatTurn] = Field(default=[], max_length=6)
+    history: list[ChatTurn] = Field(default=[], max_length=50)
 
 
 @app.post("/chat")
 def chat(body: ChatRequest):
     if body.model not in ("fp32", "int8"):
         return error(422, "VALIDATION_ERROR", "model must be fp32 or int8")
+    body.history = body.history[-6:]
     for turn in body.history:
         if turn.role not in ("user", "assistant"):
             return error(422, "VALIDATION_ERROR", "history role must be user or assistant")
