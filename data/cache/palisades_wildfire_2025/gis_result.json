@@ -2,6 +2,12 @@
   "preset_id": "palisades_wildfire_2025",
   "hazard": "wildfire",
   "crs": "EPSG:32611",
+  "bbox": [
+    -118.7,
+    34.0,
+    -118.45,
+    34.15
+  ],
   "tile_size_px": 64,
   "tile_size_m": 640.0,
   "tile_area_km2": 0.4096,
@@ -20,7 +26,8 @@
       64,
       64,
       3
-    ]
+    ],
+    "source": "stac_cog:S2A_T11SLT_20250112T183727_L2A"
   },
   "geojson": {
     "type": "FeatureCollection",
@@ -656,11 +663,5 @@
       "S2B_MSIL2A_20241218T183709_R027_T11SLT_20241218T222347",
       "S2A_MSIL2A_20250112T183731_R027_T11SLT_20250112T222951"
     ]
-  },
-  "bbox": [
-    -118.7,
-    34.0,
-    -118.45,
-    34.15
-  ]
+  }
 }
