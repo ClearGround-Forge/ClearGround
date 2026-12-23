@@ -2,6 +2,12 @@
   "preset_id": "thessaly_flood_2023",
   "hazard": "flood",
   "crs": "EPSG:32634",
+  "bbox": [
+    21.8,
+    39.2,
+    22.7,
+    39.8
+  ],
   "tile_size_px": 64,
   "tile_size_m": 640.0,
   "tile_area_km2": 0.4096,
@@ -20,7 +26,8 @@
       64,
       64,
       3
-    ]
+    ],
+    "source": "stac_cog:S2B_T34SEJ_20231010T092813_L2A"
   },
   "geojson": {
     "type": "FeatureCollection",
@@ -656,11 +663,5 @@
       "S2A_MSIL2A_20230902T090601_R050_T34SFJ_20240825T114259",
       "S2A_MSIL2A_20230922T090701_R050_T34SFJ_20241027T090232"
     ]
-  },
-  "bbox": [
-    21.8,
-    39.2,
-    22.7,
-    39.8
-  ]
+  }
 }
