@@ -58,7 +58,7 @@ def ccw_tile_polygon(min_lon: float, min_lat: float, max_lon: float, max_lat: fl
         [max_lon, min_lat],  # SE
         [max_lon, max_lat],  # NE
         [min_lon, max_lat],  # NW
-        [min_lon, min_lat],  # SW (cerrado)
+        [min_lon, min_lat],  # SW 
     ]
     return {"type": "Polygon", "coordinates": [coords]}
 
@@ -214,7 +214,7 @@ def _fetch_hazard_fractions_from_stac(
             dt_str = str(getattr(it, "datetime", None) or props.get("datetime") or "")
             clouds = float(props.get("eo:cloud_cover", 999.0))
             if preset_id == "thessaly_flood_2023":
-                # Priorizar ventana del pico de inundación (2023-09-10..2023-09-20) antes que drenaje tardío.
+               
                 in_peak = 0 if ("2023-09-10" <= dt_str[:10] <= "2023-09-20" and clouds < 50.0) else 1
                 return (in_peak, clouds, dt_str)
             return (0, clouds, dt_str)
