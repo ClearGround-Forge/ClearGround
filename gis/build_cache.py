@@ -1,4 +1,5 @@
 from __future__ import annotations
+import math
 
 import argparse
 import hashlib
@@ -32,7 +33,7 @@ SCENE_IDS: dict[str, list[str]] = {
 
 STAC_FALLBACK_QUERIES: dict[str, tuple[list[float], str]] = {
     "thessaly_flood_2023": ([21.8, 39.2, 22.7, 39.8], "2023-09-01/2023-10-15"),
-    "palisades_wildfire_2025": ([-118.7, 34.0, -118.45, 34.15], "2025-01-11/2025-01-14"),
+    "palisades_wildfire_2025": ([-118.7, 34.0, -118.45, 34.15], "2024-12-10/2025-01-20"),
 }
 
 PRESET_META: dict[str, dict[str, object]] = {
@@ -58,22 +59,29 @@ def ccw_tile_polygon(min_lon: float, min_lat: float, max_lon: float, max_lat: fl
         [max_lon, min_lat],  # SE
         [max_lon, max_lat],  # NE
         [min_lon, max_lat],  # NW
-        [min_lon, min_lat],  # SW 
+        [min_lon, min_lat],  # SW (cerrado)
     ]
     return {"type": "Polygon", "coordinates": [coords]}
 
 def _tile_bboxes(bbox: list[float], n_tiles: int) -> list[list[float]]:
-    dlon = (bbox[2] - bbox[0]) / max(n_tiles, 1)
-    dlat = (bbox[3] - bbox[1]) / max(n_tiles, 1)
-    return [
-        [
-            bbox[0] + i * dlon,
-            bbox[1] + i * dlat,
-            bbox[0] + (i + 1) * dlon,
-            bbox[1] + (i + 1) * dlat,
-        ]
-        for i in range(n_tiles)
-    ]
+    n = max(int(n_tiles), 1)
+    minx, miny, maxx, maxy = [float(v) for v in bbox]
+    cols = math.isqrt(n)
+    if cols * cols < n:
+        cols += 1
+    rows = math.ceil(n / cols)
+    dx = (maxx - minx) / cols
+    dy = (maxy - miny) / rows
+    tiles: list[list[float]] = []
+    for idx in range(n):
+        r = idx // cols
+        c = idx % cols
+        y1 = maxy - r * dy
+        y0 = maxy - (r + 1) * dy
+        x0 = minx + c * dx
+        x1 = minx + (c + 1) * dx
+        tiles.append([x0, y0, x1, y1])
+    return tiles
 
 RGB_SCALE_MAX = 3000.0
 
@@ -214,7 +222,7 @@ def _fetch_hazard_fractions_from_stac(
             dt_str = str(getattr(it, "datetime", None) or props.get("datetime") or "")
             clouds = float(props.get("eo:cloud_cover", 999.0))
             if preset_id == "thessaly_flood_2023":
-               
+                # Priorizar ventana del pico de inundación (2023-09-10..2023-09-20) antes que drenaje tardío.
                 in_peak = 0 if ("2023-09-10" <= dt_str[:10] <= "2023-09-20" and clouds < 50.0) else 1
                 return (in_peak, clouds, dt_str)
             return (0, clouds, dt_str)
@@ -245,16 +253,32 @@ def _fetch_hazard_fractions_from_stac(
             return metrics, "stac_spectral_mndwi"
 
         if hazard == "wildfire":
-            if len(items) < 2:
+            scene_pair = SCENE_IDS.get(preset_id, [])
+            by_id = {getattr(it, "id", ""): it for it in items}
+            if len(scene_pair) >= 2 and scene_pair[0] in by_id and scene_pair[1] in by_id:
+                pre_item = by_id[scene_pair[0]]
+                post_item = by_id[scene_pair[1]]
+            else:
+                chrono = sorted(
+                    items,
+                    key=lambda it: str(getattr(it, "datetime", None) or (getattr(it, "properties", None) or {}).get("datetime") or ""),
+                )
+                if len(chrono) < 2:
+                    return None
+                pre_item = chrono[0]
+                post_item = chrono[-1]
+            if getattr(pre_item, "id", None) == getattr(post_item, "id", None):
                 return None
-            pre_item = items[-1]
+            scl_pre_href = pre_item.assets["scl"].href
+            scl_post_href = post_item.assets["scl"].href
             nir_pre = pre_item.assets["nir"].href
             swir22_pre = pre_item.assets["swir22"].href
             nir_post = post_item.assets["nir"].href
             swir22_post = post_item.assets["swir22"].href
             for tb in tile_boxes:
-                scl = _read_window(scl_href, tb, Resampling.nearest)
-                valid_mask = build_valid_mask(scl)
+                scl_pre = _read_window(scl_pre_href, tb, Resampling.nearest)
+                scl_post = _read_window(scl_post_href, tb, Resampling.nearest)
+                valid_mask = build_valid_mask(scl_pre) & build_valid_mask(scl_post)
                 valid_frac = float(valid_mask.mean())
                 if valid_frac <= 0.0:
                     metrics.append((0.0, 0.0))
@@ -375,7 +399,17 @@ def build_cache(
             "source": tile_source,
         },
         "geojson": {"type": "FeatureCollection", "features": features},
-        "receipts": {"stac_scene_ids": SCENE_IDS.get(preset_id, [])},
+        "receipts": {
+            "stac_scene_ids": SCENE_IDS.get(preset_id, []),
+            **(
+                {
+                    "pre_scene_id": SCENE_IDS[preset_id][0],
+                    "post_scene_id": SCENE_IDS[preset_id][1],
+                }
+                if preset_id == "palisades_wildfire_2025" and len(SCENE_IDS.get(preset_id, [])) >= 2
+                else {}
+            ),
+        },
     }
 
     (preset_dir / "gis_result.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -400,3 +434,52 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+DNBR_BURN_THRESHOLD = 0.10
+
+
+def _compute_nbr(nir, swir22, valid_mask):
+    import numpy as np
+
+    nir_f = np.asarray(nir, dtype=np.float32)
+    swir_f = np.asarray(swir22, dtype=np.float32)
+    denom = nir_f + swir_f
+    nbr = np.full(nir_f.shape, np.nan, dtype=np.float32)
+    ok = np.asarray(valid_mask, dtype=bool) & (np.abs(denom) > 1e-6)
+    nbr[ok] = (nir_f[ok] - swir_f[ok]) / denom[ok]
+    return nbr
+
+
+def _compute_dnbr_hazard_fraction(pre_bands, post_bands):
+    import numpy as np
+
+    if not pre_bands or not post_bands:
+        return None, "placeholder", {}
+
+    required = ("nir", "swir22", "valid_mask")
+    if not (
+        all(k in pre_bands for k in required)
+        and all(k in post_bands for k in required)
+    ):
+        return None, "placeholder", {}
+
+    pre_valid = np.asarray(pre_bands["valid_mask"], dtype=bool)
+    post_valid = np.asarray(post_bands["valid_mask"], dtype=bool)
+    both_valid = pre_valid & post_valid
+
+    nbr_pre = _compute_nbr(pre_bands["nir"], pre_bands["swir22"], pre_valid)
+    nbr_post = _compute_nbr(post_bands["nir"], post_bands["swir22"], post_valid)
+    dnbr = nbr_pre - nbr_post
+
+    valid_dnbr = dnbr[both_valid & np.isfinite(dnbr)]
+    if valid_dnbr.size == 0:
+        return None, "placeholder", {}
+
+    fraction = float(np.mean(valid_dnbr >= DNBR_BURN_THRESHOLD))
+    receipt_patch = {
+        "pre_scene_id": pre_bands.get("scene_id"),
+        "post_scene_id": post_bands.get("scene_id"),
+        "dnbr_valid_pixels": int(valid_dnbr.size),
+        "dnbr_threshold": DNBR_BURN_THRESHOLD,
+    }
+    return fraction, "stac_spectral_dnbr", receipt_patch
