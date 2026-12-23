@@ -2,6 +2,7 @@
    close together, lift apart on a run, and whatever was hit rises off the top sheet in its
    land colour. The more urgent the land type, the higher and brighter it stands. */
 import { colorOf, groupOf, LAYER_OF } from "./land";
+import { getTheme, subscribeToTheme } from "../appearance";
 
 // The logo's own angles: east runs right and down, south runs left and down
 const EX = 410, EY = 145, SX = -430, SY = 225, WIDE = 840, TALL = 370;
@@ -10,8 +11,14 @@ const LIFT = { high: 34, medium: 10, low: 6, info: 4 };
 const GLOW = { high: 1, medium: 0.76, low: 0.62, info: 0.8 };
 const HILL = 62;
 
-const greys = Array.from({ length: 33 }, (_, k) => `rgb(${Array(3).fill(Math.round((k / 32) * 235)).join(" ")})`);
-const grey = (v) => greys[Math.max(0, Math.min(32, Math.round(v * 32)))];
+const greys = (min, range) => Array.from({ length: 33 }, (_, k) => {
+  const tone = Math.round(min + k * range / 32);
+  return `rgb(${tone} ${tone} ${tone})`;
+});
+const PALETTES = {
+  dark: { grid: "#000", ink: "255 255 255", tiles: greys(0, 235) },
+  light: { grid: "#a9afb4", ink: "34 41 46", tiles: greys(188, 62) },
+};
 const shades = new Map();
 function tint(hex, level) {
   const key = hex + Math.round(level * 24);
@@ -37,6 +44,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   let props = { apart: false, view: single ? "after" : "both", focus: null, layers: {} };
   const now = { gap: 0, before: single ? 0 : 1, after: 1, groups: {} };
   const plates = {};
+  let palette = PALETTES[getTheme()];
 
   const px = (u, v) => left + (430 + u * EX + v * SX) * s;
   const py = (u, v) => (u * EY + v * SY) * s;
@@ -59,13 +67,14 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     el.width = W * dpr; el.height = (TALL * s + pad + 4) * dpr;
     const c = el.getContext("2d");
     c.scale(dpr, dpr);
-    c.fillStyle = "#000";
+    c.fillStyle = palette.grid;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(c, i, j, pad - hill(i, j), 1.5);
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const at = j * cols + i;
         const slope = scene ? (scene.height[at] - scene.height[j * cols + Math.max(0, i - 1)]) * 2.2 : 0;
-        c.fillStyle = grey((values?.[at] ?? 0.16) * (1 + slope) + Math.max(0, slope) * 0.1);
+        const tone = (values?.[at] ?? 0.16) * (1 + slope) + Math.max(0, slope) * 0.1;
+        c.fillStyle = palette.tiles[Math.round(clamp(tone) * 32)];
         cell(c, i, j, pad - hill(i, j));
       }
     }
@@ -79,9 +88,14 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     canvas.width = W * dpr; canvas.height = H * dpr;
     s = Math.min(W / WIDE, single ? (H - 16) / (TALL + peak + LIFT.high) : (H - 34) / (TALL * 1.74 + peak));
     left = (W - WIDE * s) / 2;
+    paintPlates();
+    now.gap = gapTarget();
+  }
+
+  function paintPlates() {
+    if (!W || !H) return;
     if (!single) plates.before = plate(scene?.before);
     plates.after = plate(scene?.after);
-    now.gap = gapTarget();
     wake();
   }
   const gapTarget = () => single ? 0 : TALL * s * (props.apart ? 0.74 : 0.3);
@@ -125,7 +139,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   }
 
   function line(points, alpha, dash = []) {
-    ctx.strokeStyle = `rgb(255 255 255 / ${alpha})`;
+    ctx.strokeStyle = `rgb(${palette.ink} / ${alpha})`;
     ctx.lineWidth = 1;
     ctx.setLineDash(dash);
     ctx.beginPath();
@@ -217,6 +231,10 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   }
   const ro = new ResizeObserver(size);
   ro.observe(stage);
+  const unsubscribe = subscribeToTheme(() => {
+    palette = PALETTES[getTheme()];
+    paintPlates();
+  });
 
   return {
     set(next) { props = { ...props, ...next }; wake(); },
@@ -248,6 +266,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     },
     stop() {
       cancelAnimationFrame(frame);
+      unsubscribe();
       ro.disconnect();
       stage.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerdown", onMove);

@@ -18,7 +18,7 @@ function SheetLabel({ ref, name, date, receipt, view, setView }) {
         view !== "both" && !alone && "opacity-45 hover:opacity-100",
       )}
     >
-      <span className="block text-[15px] text-fg decoration-white/40 underline-offset-4 group-hover:underline">{name}</span>
+      <span className="block text-[15px] text-fg decoration-fg/40 underline-offset-4 group-hover:underline">{name}</span>
       {day(date)}
       {receipt?.mgrs_tile && <span className="block whitespace-nowrap">{receipt.scene_cloud_pct}% cloud · {receipt.mgrs_tile}</span>}
     </button>

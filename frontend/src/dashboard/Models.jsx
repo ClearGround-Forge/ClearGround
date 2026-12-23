@@ -36,7 +36,7 @@ function Model({ model, entry, stats, maxLatency, picked, onPick, onRetry }) {
         {latency != null ? (
           <>
             <p className="text-[32px] leading-none font-light tracking-tight tabular-nums">{ms(latency)}</p>
-            <div aria-hidden="true" className="mt-3 h-1.5 rounded-full bg-white/10">
+            <div aria-hidden="true" className="mt-3 h-1.5 rounded-full bg-fg/10">
               <div className="h-full rounded-full bg-fg" style={{ width: `${maxLatency ? latency / maxLatency * 100 : 0}%` }} />
             </div>
           </>

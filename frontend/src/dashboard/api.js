@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || "https://api.daerul.tech").replace(/\/+$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || "https://api.daerul.tech").replace(/\/+$/, "");
 const SLOW_AFTER_MS = 5_000;
 const TIMEOUT_MS = 60_000;
 

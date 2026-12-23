@@ -7,7 +7,7 @@ const CTA_SIZES = {
   block: "h-12 justify-center px-4 text-[16px]",
 };
 
-// The one solid white button. A link when it has an href, a real button when it doesn't.
+// The solid call to action. A link when it has an href, a button otherwise.
 export function Cta({ size = "sm", className, ...props }) {
   const Tag = props.href ? "a" : "button";
   return (
@@ -29,8 +29,8 @@ export function Ghost({ className, ...props }) {
     <a
       {...props}
       className={cx(
-        "inline-flex h-11 items-center rounded-lg border border-white/18 px-5 text-[15px] font-normal",
-        "[transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-white/50 active:scale-97",
+        "inline-flex h-11 items-center rounded-lg border border-fg/18 px-5 text-[15px] font-normal",
+        "[transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-fg/50 active:scale-97",
         className,
       )}
     />

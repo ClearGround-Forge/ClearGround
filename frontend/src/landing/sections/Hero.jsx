@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "../../appearance";
 import { Cta, Ghost } from "../../components/Buttons";
 import { wantsPointerFx } from "../lib/pointer";
 
@@ -29,6 +30,7 @@ function useLens() {
 
 export default function Hero({ copyRef, sceneRef }) {
   const lens = useLens();
+  const preview = useTheme() === "light" ? "dashboard-preview-light.webp" : "dashboard-preview.webp";
   return (
     <section className="mx-auto max-w-[1200px] px-8 pt-18 pb-40 max-lg:px-5 max-lg:pt-16 max-lg:pb-30">
       <div ref={copyRef} className="text-center">
@@ -51,7 +53,7 @@ export default function Hero({ copyRef, sceneRef }) {
         className="relative mt-16 overflow-hidden rounded-2xl border border-hair [mask-image:linear-gradient(to_bottom,#000_55%,#000b_76%,transparent_100%)] max-lg:mt-14"
       >
         <img
-          src={`${import.meta.env.BASE_URL}assets/dashboard-preview.webp`}
+          src={`${import.meta.env.BASE_URL}assets/${preview}`}
           width="2560"
           height="1440"
           alt="ClearGround dashboard showing before and after views and demo damage results for the Thessaly floods"

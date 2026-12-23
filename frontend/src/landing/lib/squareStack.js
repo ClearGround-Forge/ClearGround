@@ -2,6 +2,7 @@
    before, the photo after, the water found in it, and the answer. It starts as a single
    closed square and opens downward. Each cell is one 10 m pixel. */
 import { COLORS } from "../../theme";
+import { getTheme, subscribeToTheme } from "../../appearance";
 
 const N = 64;
 export const SHEETS = 4;
@@ -56,7 +57,6 @@ for (let y = 0; y < N; y++) {
 }
 export const FLOODED_PCT = Math.round((flooded / (N * N)) * 100);
 
-const grey = (v) => { const g = Math.round(clamp(v) * 240); return `rgb(${g} ${g} ${g})`; };
 const tint = (hex, level) => `rgb(${[1, 3, 5].map((k) => Math.round(parseInt(hex.slice(k, k + 2), 16) * level)).join(" ")})`;
 
 // `onLayout` gets the height of each sheet's right corner, for the words beside it
@@ -64,7 +64,13 @@ export function mountSquareStack(canvas, { still, onLayout }) {
   const ctx = canvas.getContext("2d");
   let W = 0, H = 0, s = 1, dpr = 1, frame = 0, last = 0;
   let openedAt = still ? -Infinity : 0, focus = null, art = null;
+  let light = getTheme() === "light";
   const shown = Array(SHEETS).fill(1);     // how lit each sheet is
+  const grey = (v) => {
+    const g = Math.round(light ? 158 + clamp(v) * 88 : clamp(v) * 240);
+    return `rgb(${g} ${g} ${g})`;
+  };
+  const ink = (alpha) => `rgb(${light ? "25 30 34" : "255 255 255"} / ${alpha})`;
 
   const px = (u, v) => (430 + u * EX + v * SX) * s;
   const py = (u, v) => (u * EY + v * SY) * s;
@@ -135,7 +141,7 @@ export function mountSquareStack(canvas, { still, onLayout }) {
     const { base, found } = art[k], pad = LIFT * s, h = base.height / dpr, lit = shown[k];
     // A sheet hides what's under it, unless it has stepped aside for the one being read
     ctx.globalAlpha = focus !== null && k < focus ? clamp((lit - 0.1) / 0.9) : 1;
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = light ? "#eef0f1" : "#000";
     trace(corners(y)); ctx.fill();
     ctx.globalAlpha = lit;
     ctx.drawImage(base, 0, y - pad, W, h);
@@ -151,13 +157,13 @@ export function mountSquareStack(canvas, { still, onLayout }) {
     }
     ctx.lineWidth = 1;
     if (k < SHEETS - 1) {                  // a lit front edge keeps each sheet apart from the next
-      ctx.strokeStyle = "rgb(255 255 255 / 0.4)";
+      ctx.strokeStyle = ink(0.4);
       ctx.beginPath();
       for (const [u, v] of [[0, 1], [1, 1], [1, 0]]) ctx.lineTo(px(u, v), y + py(u, v));
       ctx.stroke();
     }
     if (sweep > 0 && sweep < 1) {
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = ink(1);
       ctx.beginPath(); ctx.moveTo(px(0, sweep), y + py(0, sweep)); ctx.lineTo(px(1, sweep), y + py(1, sweep)); ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -183,7 +189,7 @@ export function mountSquareStack(canvas, { still, onLayout }) {
       drawSheet(k, y, since);
       if (!k) continue;
       // The corners stay tied together: it's the same square all the way down
-      ctx.strokeStyle = `rgb(255 255 255 / ${0.4 * open})`;
+      ctx.strokeStyle = ink(0.4 * open);
       ctx.setLineDash([1, 4]);
       ctx.beginPath();
       for (const [u, v] of [[0.001, 0.999], [0.999, 0.001], [1, 1]]) {
@@ -198,9 +204,13 @@ export function mountSquareStack(canvas, { still, onLayout }) {
 
   const ro = new ResizeObserver(size);
   ro.observe(canvas);
+  const unsubscribe = subscribeToTheme(() => {
+    light = getTheme() === "light";
+    size();
+  });
   return {
     open() { if (!openedAt) { openedAt = performance.now(); wake(); } },
     focus(k) { focus = k; wake(); },
-    destroy() { ro.disconnect(); cancelAnimationFrame(frame); },
+    destroy() { ro.disconnect(); cancelAnimationFrame(frame); unsubscribe(); },
   };
 }

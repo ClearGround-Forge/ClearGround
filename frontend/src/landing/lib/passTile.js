@@ -2,6 +2,7 @@
    0 the raw pass, 1 the water found in it, 2 the homes under that water.
    Each cell is one pixel; changing reading re-scans the square from the top. */
 import { COLORS, prefersReducedMotion } from "../../theme";
+import { getTheme, subscribeToTheme } from "../../appearance";
 
 const N = 56;           // cells per side
 const SCAN_MS = 760;
@@ -72,15 +73,27 @@ for (let i = 0; i < N * N; i++) {
   else put(frames[2], i, WHITE, wet[i] === SHORE ? 90 : wet[i] === WATER ? 4 : 10 + g * 26);
 }
 
+const lightFrames = frames.map((frame) => {
+  const light = new Uint8ClampedArray(frame);
+  for (let i = 0; i < light.length; i += 4) {
+    if (frame[i] === 255 && frame[i + 1] === 255 && frame[i + 2] === 255) {
+      light[i] = light[i + 1] = light[i + 2] = 45;
+    }
+  }
+  return light;
+});
+
 export function createPassTile(canvas) {
   canvas.width = canvas.height = N;
   const ctx = canvas.getContext("2d");
   const img = ctx.createImageData(N, N);
   const px = img.data;
-  px.set(frames[0]);
+  const palette = () => getTheme() === "light" ? lightFrames : frames;
+  let step = 0;
+  px.set(palette()[step]);
   ctx.putImageData(img, 0, 0);
 
-  let from = new Uint8ClampedArray(px), to = frames[0], start = 0, raf = 0;
+  let from = new Uint8ClampedArray(px), to = palette()[step], start = 0, raf = 0;
 
   const tick = (now) => {
     const q = Math.min(1, (now - start) / SCAN_MS);
@@ -92,16 +105,24 @@ export function createPassTile(canvas) {
     raf = q < 1 ? requestAnimationFrame(tick) : 0;
   };
 
+  const unsubscribe = subscribeToTheme(() => {
+    cancelAnimationFrame(raf);
+    to = palette()[step];
+    px.set(to);
+    ctx.putImageData(img, 0, 0);
+  });
+
   return {
-    show(step) {
-      if (frames[step] === to) return;
+    show(next) {
+      if (step === next) return;
+      step = next;
       cancelAnimationFrame(raf);
       from = new Uint8ClampedArray(px);      // start from whatever is on screen, mid-scan or not
-      to = frames[step];
+      to = palette()[step];
       if (prefersReducedMotion()) { px.set(to); ctx.putImageData(img, 0, 0); return; }
       start = performance.now();
       raf = requestAnimationFrame(tick);
     },
-    destroy() { cancelAnimationFrame(raf); },
+    destroy() { cancelAnimationFrame(raf); unsubscribe(); },
   };
 }

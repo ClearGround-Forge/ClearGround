@@ -2,6 +2,7 @@
    tiles the answer names standing up in their land colour. It works from the answer's words
    and the run's tiles alone, so it needs nothing extra from the API. */
 import { LAYER_OF, colorOf, groupOf } from "./land";
+import { getTheme, subscribeToTheme } from "../appearance";
 
 const EX = 410, EY = 145, SX = -430, SY = 225, WIDE = 840, TALL = 370;   // the same sheet as the Overview's
 export const WIDTH = 232;
@@ -51,6 +52,7 @@ export function mountGround(canvas, { grid: { rows, cols }, geojson }, still) {
 
   function draw(t) {
     frame = 0;
+    const ink = getTheme() === "light" ? "0 0 0" : "255 255 255";
     // The line finishes the pass it is on after the answer lands
     const pass = still ? 0 : (t - began) / PASS_MS, scanning = !still && (!raised || pass < lastPass), scan = pass % 1;
     let busy = scanning;
@@ -60,7 +62,7 @@ export function mountGround(canvas, { grid: { rows, cols }, geojson }, still) {
     for (const p of ground) {
       const behind = scan - (p.row + 0.5) / rows;     // tiles stay lit for a moment after the line
       const glow = scanning && behind > 0 ? 0.4 * (1 - clamp(behind / 0.35)) : 0;
-      shape(corners(p), `rgb(255 255 255 / ${(REST[p.land_cover] ?? 0.08) + glow})`);
+      shape(corners(p), `rgb(${ink} / ${(REST[p.land_cover] ?? 0.08) + glow})`);
     }
     for (const { p, turn, cloud } of raised ?? []) {
       const up = still ? 1 : 1 - (1 - clamp((t - shownAt - turn * TURN_MS - (p.row / rows) * 320) / RISE_MS)) ** 3;
@@ -68,7 +70,7 @@ export function mountGround(canvas, { grid: { rows, cols }, geojson }, still) {
       if (!up) continue;
       const h = up * (cloud ? 13 : 4 + p.hazard_fraction * 13), top = corners(p, h), foot = corners(p);
       ctx.globalAlpha = clamp(up * 1.5);
-      if (cloud) shape(top, "rgb(255 255 255 / .8)");   // cloud floats, it has no sides
+      if (cloud) shape(top, `rgb(${ink} / .8)`);   // cloud floats, it has no sides
       else {
         const color = colorOf(groupOf(p));
         shape([top[3], top[2], foot[2], foot[3]], tint(color, 0.46));
@@ -78,12 +80,13 @@ export function mountGround(canvas, { grid: { rows, cols }, geojson }, still) {
       ctx.globalAlpha = 1;
     }
     if (scanning) {
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = `rgb(${ink})`;
       ctx.beginPath(); ctx.moveTo(px(0, scan), py(0, scan)); ctx.lineTo(px(1, scan), py(1, scan)); ctx.stroke();
     }
     if (busy) wake();
   }
   const wake = () => { frame ||= requestAnimationFrame(draw); };
+  const unsubscribe = subscribeToTheme(wake);
   wake();
 
   return {
@@ -94,6 +97,6 @@ export function mountGround(canvas, { grid: { rows, cols }, geojson }, still) {
       lastPass = atOnce ? 0 : Math.ceil((shownAt - began) / PASS_MS);
       wake();
     },
-    stop() { cancelAnimationFrame(frame); },
+    stop() { cancelAnimationFrame(frame); unsubscribe(); },
   };
 }

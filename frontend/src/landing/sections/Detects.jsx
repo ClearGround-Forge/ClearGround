@@ -95,14 +95,14 @@ export default function Detects() {
             style={{ flexGrow: row.km2, background: row.color }}
           />
         ))}
-        {restKm2 > 0 && <span className={cx("min-w-1 basis-0 bg-white/30 transition-opacity duration-160", lit && "opacity-25")} style={{ flexGrow: restKm2 }} />}
+        {restKm2 > 0 && <span className={cx("min-w-1 basis-0 bg-fg/30 transition-opacity duration-160", lit && "opacity-25")} style={{ flexGrow: restKm2 }} />}
       </div>
       <div className="mt-5 flex items-start justify-between gap-x-10 gap-y-5 text-[13px] leading-[1.6] text-muted max-md:flex-col">
         <p>
           {rest && <span className="block">{rest}</span>}
           {place}. Illustrative example.
         </p>
-        <a href="dashboard.html" className="flex-none text-[15px] text-fg underline decoration-white/30 underline-offset-4 transition-colors duration-160 hover:decoration-fg">
+        <a href="dashboard.html" className="flex-none text-[15px] text-fg underline decoration-fg/30 underline-offset-4 transition-colors duration-160 hover:decoration-fg">
           Open the dashboard
         </a>
       </div>

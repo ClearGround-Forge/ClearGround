@@ -18,11 +18,11 @@ export default function Backdrop({ copyRef, sceneRef }) {
       {/* rotated to Sentinel-2's descending ground track */}
       <div
         ref={layer}
-        className={cx("absolute rotate-12 bg-black transition-opacity duration-1600", ready ? "opacity-100" : "opacity-0")}
+        className={cx("hero-swath absolute rotate-12 bg-bg transition-opacity duration-1600", ready ? "opacity-100" : "opacity-0")}
       >
         <canvas ref={canvas} className="block animate-stream motion-reduce:animate-none" />
-        {/* lights the grain, leaves black untouched */}
-        <div className="absolute inset-x-0 top-0 h-[34%] [transform:translateY(-100%)] animate-sweep bg-[linear-gradient(to_bottom,transparent,rgb(255_255_255/0.6)_55%,transparent)] mix-blend-overlay motion-reduce:hidden" />
+        {/* The scan passes through the grain */}
+        <div className="absolute inset-x-0 top-0 h-[34%] [transform:translateY(-100%)] animate-sweep bg-[linear-gradient(to_bottom,transparent,rgb(var(--theme-ink)/0.6)_55%,transparent)] mix-blend-overlay motion-reduce:hidden" />
       </div>
     </div>
   );

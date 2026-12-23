@@ -44,7 +44,7 @@ export default function How() {
               style={{ "--at": `${at[k] ?? 0}px`, transitionDelay: open && !still ? `${500 + k * 330}ms` : undefined }}
               className={cx(
                 "transition-opacity duration-500 xl:absolute xl:top-(--at) xl:right-0 xl:left-(--w)",
-                "xl:before:absolute xl:before:top-0 xl:before:left-0 xl:before:h-px xl:before:w-14 xl:before:bg-white/30",
+                "xl:before:absolute xl:before:top-0 xl:before:left-0 xl:before:h-px xl:before:w-14 xl:before:bg-fg/30",
                 !open && "opacity-0",
               )}
             >

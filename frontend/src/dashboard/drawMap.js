@@ -5,7 +5,7 @@ import { LngLatBounds, Map as Ground, setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { LAYER_OF, colorOf, groupOf } from "./land";
-import { mapStyle } from "./mapStyle";
+import { applyMapTheme, initialMapStyle } from "./mapStyle";
 
 setWorkerUrl(workerUrl);
 
@@ -30,20 +30,22 @@ function square(tile) {
   return feature("Polygon", [ring.map((at) => at.map((v, k) => mid[k] + (v - mid[k]) * side))], { row: p.row, group, color: colorOf(group), solid: SOLID[p.uncertain ? "low" : p.priority] });
 }
 
-function stripes() {
+function stripes(theme) {
   const n = 12, data = new Uint8Array(n * n * 4);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) data.set([255, 255, 255, (x + y) % n < 2 ? 130 : 14], (y * n + x) * 4);
+  const ink = theme === "light" ? 0 : 255;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) data.set([ink, ink, ink, (x + y) % n < 2 ? 130 : 14], (y * n + x) * 4);
   return { width: n, height: n, data };
 }
 
-export function mountMap(el, { bbox, padding, still, onTile, onBroken }) {
+export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGround }) {
   let area = bbox, result = null, startedAt = 0, frame = 0, last = 0, ready = false, stopped = false;
   let hovered = null, picked = null;
+  let theme = initialTheme, groundLoaded = false;
   let props = { layers: {}, focus: null };
   const now = {};   // how visible each land type is, 0-1
 
   const map = new Ground({
-    container: el, style: mapStyle, attributionControl: false,
+    container: el, style: initialMapStyle(theme), attributionControl: false,
     bounds: area, fitBoundsOptions: { padding: padding() },
     minZoom: 2, maxZoom: 16, dragRotate: false, pitchWithRotate: false, touchPitch: false,
   });
@@ -125,10 +127,21 @@ export function mountMap(el, { bbox, padding, still, onTile, onBroken }) {
     if (picked) fit(boundsOf([picked]), 13.5);
   });
   map.on("move", () => { if (hovered || picked) report(); });
-  map.on("error", (e) => { if (e.sourceId === "ground" || !ready) onBroken(true); });
-  map.on("sourcedata", (e) => { if (e.sourceId === "ground" && e.tile) onBroken(false); });
+  map.on("error", (e) => {
+    if (!groundLoaded && (e.sourceId === "ground" || !ready)) onGround("failed");
+  });
+  map.on("sourcedata", (e) => {
+    if (groundLoaded || e.sourceId !== "ground" || !e.tile) return;
+    if (e.tile.state === "errored") {
+      if (e.isSourceLoaded) onGround("failed");
+      return;
+    }
+    groundLoaded = true;
+    onGround("ready");
+  });
   map.once("style.load", () => {
-    map.addImage("stripes", stripes(), { pixelRatio: 2 });
+    map.addImage("stripes", stripes(theme), { pixelRatio: 2 });
+    if (theme !== initialTheme) applyMapTheme(map, theme);
     ready = true;
     drawArea();
     drawResult();
@@ -137,6 +150,13 @@ export function mountMap(el, { bbox, padding, still, onTile, onBroken }) {
 
   return {
     set(next) { props = { ...props, ...next }; wake(); },
+    setTheme(next) {
+      if (theme === next) return;
+      theme = next;
+      if (!ready) return;
+      applyMapTheme(map, theme);
+      map.updateImage("stripes", stripes(theme));
+    },
     // A result that was already there when the page opened is simply shown, without the scan
     show(next, scan) {
       result = next; hovered = picked = null;

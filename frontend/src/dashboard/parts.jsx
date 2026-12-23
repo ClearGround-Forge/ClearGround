@@ -25,7 +25,7 @@ function PresetPicker({ preset, presets, onPick }) {
         aria-label="Event"
         value={preset.id}
         onChange={(e) => onPick(e.target.value)}
-        className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0 scheme-dark"
+        className="absolute inset-0 size-full cursor-pointer text-[16px] opacity-0"
       >
         {presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>

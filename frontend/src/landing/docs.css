@@ -1,0 +1,197 @@
+/* The docs as a notes app: a window on an evening sky, the list on the left, one note on the right */
+.docs-page {
+  --ink: #1f1f1f;
+  --soft: #686868;
+  --rule: #e4e4e2;
+  --link: #1f66b3;
+  --paper: #fff;
+  --hover: #f1f1ef;
+  --code: #f5f5f3;
+  --active: #e9e9e6;
+  --list-ink: 0 0 0;
+  --sky: linear-gradient(in oklab, #6fa8dc, #8fb4dd 16%, #aebdd8 32%, #c9c8ce 48%, #dcd3bd 66%, #dfd6ae 78%, #b9cbbd 90%, #8dbac6);
+  --window: linear-gradient(165deg, #f3f4f4 0%, #f6f6f3 45%, #dfe7f6 100%);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  background: #7eacd8;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+@media screen {
+  [data-theme="dark"] .docs-page {
+    --ink: #f1f1f1;
+    --soft: #aaa;
+    --rule: #373737;
+    --link: #8bc4ff;
+    --paper: #171717;
+    --hover: #282828;
+    --code: #242424;
+    --active: #333;
+    --list-ink: 255 255 255;
+    --sky: linear-gradient(165deg, #050505, #191919);
+    --window: linear-gradient(165deg, #202020, #111);
+    background: #000;
+  }
+}
+.docs-page :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.docs {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 0 clamp(20px, 5vw, 72px) clamp(20px, 5vh, 56px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .38 0 0 0 0 .45 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--sky);
+}
+
+.docs-top { display: flex; flex: none; width: 100%; max-width: 1240px; height: clamp(64px, 11vh, 104px); align-items: center; justify-content: space-between; margin-inline: auto; font-size: 15px; font-weight: 500; }
+.docs-top a { display: flex; min-height: 44px; align-items: center; gap: 10px; }
+.docs-top > a svg { width: 34px; }
+.docs-top nav { display: flex; align-items: center; gap: 20px; }
+.docs-top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.docs-skip { position: fixed; top: 10px; left: 10px; z-index: 9; padding: 10px 14px; border-radius: 10px; background: var(--paper); translate: 0 -200%; }
+.docs-skip:focus { translate: 0; }
+
+.docs-window {
+  display: grid;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 0;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / clamp(264px, 29vw, 350px) minmax(0, 1fr);
+  margin-inline: auto;
+  overflow: hidden;
+  transition: grid-template-columns 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 28px;
+  background: var(--window);
+  box-shadow: 0 30px 70px -24px rgb(38 58 86 / 0.45);
+}
+
+/* The list */
+.docs-window[data-wide] { grid-template-columns: 8px minmax(0, 1fr); }
+.docs-window[data-wide] .docs-list { visibility: hidden; }
+.docs-list { display: flex; width: clamp(264px, 29vw, 350px); min-height: 0; flex-direction: column; }
+.docs-search { display: flex; flex: none; align-items: center; gap: 10px; margin: 12px 10px 4px; padding-inline: 14px; border-radius: 12px; color: var(--soft); cursor: text; }
+.docs-search:focus-within { background: var(--paper); box-shadow: 0 0 0 2px var(--link); }
+.docs-search svg { width: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.docs-search input:focus-visible { outline: 0; }
+.docs-search input { width: 100%; min-width: 0; height: 44px; color: var(--ink); font-size: 16px; }
+.docs-search input::placeholder { color: var(--soft); opacity: 1; }
+.docs-list ul { min-height: 0; overflow-y: auto; padding: 0 10px 10px; }
+.docs-list ul:empty { display: none; }
+.docs-list li { position: relative; }
+/* Rules sit between notes, and step aside for the selected one */
+.docs-list li + li::before { position: absolute; inset: 0 14px auto; height: 1px; background: rgb(var(--list-ink) / 0.08); content: ""; }
+.docs-list li[data-current]::before, .docs-list li[data-current] + li::before { opacity: 0; }
+.docs-list li a { display: block; padding: 12px 14px 13px; border-radius: 14px; }
+.docs-list li a:focus-visible { outline-offset: -2px; }
+.docs-list li a:hover { background: rgb(var(--list-ink) / 0.025); }
+.docs-list li[data-current] a { background: rgb(var(--list-ink) / 0.055); }
+.docs-list li span, .docs-list li small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-list li span { font-size: 15px; line-height: 1.4; }
+.docs-list li small { margin-top: 3px; color: var(--soft); font-size: 14px; line-height: 1.4; }
+.docs-list mark { border-radius: 3px; background: #f7e08a; color: #1f1f1f; }
+.docs-none { padding: 14px 24px; color: var(--soft); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.docs-none:empty { display: none; }
+
+/* The note */
+.docs-sheet { min-width: 0; margin: 8px 8px 8px 0; overflow-y: auto; border-radius: 21px; background: var(--paper); box-shadow: 0 0 0 1px rgb(30 50 80 / 0.05), 0 1px 5px rgb(30 50 80 / 0.07); }
+.docs-bar { position: sticky; z-index: 2; top: 0; display: flex; height: 54px; align-items: center; gap: 2px; padding-inline: 10px; background: var(--paper); }
+.docs-bar span { margin-left: auto; padding-right: 8px; color: var(--soft); font-size: 14px; }
+.docs-bar button { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 10px; color: var(--soft); cursor: pointer; }
+.docs-bar button:hover { background: var(--hover); color: var(--ink); }
+.docs-bar svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.docs-back { display: none; }
+.note { max-width: 752px; margin-inline: auto; padding: 14px 36px 72px; font-size: 16px; line-height: 1.6; }
+.note > header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.note h1:focus-visible { outline: 0; }
+.note h1 { font-size: 28px; font-weight: 650; letter-spacing: -0.018em; line-height: 1.25; }
+.note > header p { margin-top: 5px; color: var(--soft); }
+.note h2 { margin-top: 30px; font-size: 16px; font-weight: 650; }
+.note > header + h2 { margin-top: 0; }
+.note > p + p { margin-top: 12px; }
+.note > h2 + * { margin-top: 5px; }
+.note > ul:not(.note-checks) { margin-top: 6px; padding-left: 22px; list-style: disc; }
+.note li::marker { color: var(--ink); }
+.note strong { font-weight: 600; }
+.note a { color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+.note a:hover { text-decoration-color: currentColor; }
+.note code { font-size: 0.875em; overflow-wrap: anywhere; }
+.note :is(p, li) code { padding: 2px 5px; border-radius: 5px; background: var(--code); }
+.note .note-next { margin-top: 40px; color: var(--soft); }
+
+.note-checks { margin-block: 18px; }
+.note-checks li { display: flex; gap: 12px; padding-block: 7px; }
+.note-checks input { width: 21px; height: 21px; flex: none; margin-top: 2px; border: 1.5px solid #8c8c8c; border-radius: 50%; appearance: none; cursor: pointer; }
+.note-checks input:checked { border-color: #e0a92e; background: #e0a92e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.8 9.4 2.8 2.8 5.6-6'/%3E%3C/svg%3E") center / 100%; }
+.note-checks label { cursor: pointer; }
+.note-checks p { color: var(--soft); font-size: 15px; line-height: 1.5; }
+.note-checks li:has(:checked) label { color: var(--soft); text-decoration: line-through; }
+
+.note-code { position: relative; margin-block: 14px; border-radius: 12px; background: var(--code); }
+.note-code pre { overflow-x: auto; padding: 15px 84px 15px 17px; border-radius: inherit; font-size: 14.5px; line-height: 1.65; }
+.note-code pre code { overflow-wrap: normal; }
+.note-code button { position: absolute; top: 5px; right: 5px; min-height: 40px; padding-inline: 12px; border-radius: 9px; background: var(--code); color: var(--soft); font-size: 14px; cursor: pointer; }
+.note-code button:hover { background: var(--active); color: var(--ink); }
+
+.note > .note-table { margin-block: 14px; overflow-x: auto; }
+.note-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; text-align: left; }
+.note-table :is(th, td) { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: baseline; }
+.note-table :is(th, td):last-child { padding-right: 0; }
+.note-table thead th { padding-top: 4px; color: var(--soft); }
+.note-table tbody tr:last-child > * { border-bottom: 0; }
+.note-table tbody th code { white-space: nowrap; }
+.note-land { display: flex; align-items: center; gap: 10px; }
+.note-land i { width: 12px; height: 12px; flex: none; border-radius: 3px; }
+
+/* Satellite photos */
+.note > .note-scene { margin-block: 18px 22px; }
+.note-photo { position: relative; width: min(100%, max(300px, 100dvh - 330px)); overflow: hidden; border-radius: 14px; background: #2c332c; }
+.note-photo img, .note-tiles { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.28s; }
+.note-photo::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); content: ""; pointer-events: none; }
+.note-scene:not([data-view="before"]) img + img, .note-scene:not([data-view="tiles"]) .note-tiles { opacity: 0; }
+.note-tiles { --hit: #58b4ff; display: grid; }
+[data-event="fire"] .note-tiles { --hit: #ff5a36; }
+.note-tiles i { box-shadow: inset 0.5px 0.5px rgb(255 255 255 / 0.13); }
+.note-tiles [data-state="hit"] { background: color-mix(in srgb, var(--hit) var(--share), transparent); box-shadow: inset 0.5px 0.5px rgb(255 255 255 / 0.5); }
+.note-tiles [data-state="cloud"] { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.75) 0 1.5px, rgb(255 255 255 / 0.25) 1.5px 5px); }
+.note-tiles [data-at] { outline: 2px solid #fff; outline-offset: -1px; }
+.note-scene figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.note-scene figcaption p { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+.note-scene fieldset { display: flex; padding: 3px; border-radius: 11px; background: var(--hover); font-size: 14px; }
+.note-scene label { position: relative; display: flex; min-height: 34px; align-items: center; padding-inline: 14px; border-radius: 8px; cursor: pointer; }
+.note-scene label:has(:checked) { background: var(--paper); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
+.note-scene label:has(:focus-visible) { outline: 2px solid var(--link); }
+.note-scene input { position: absolute; opacity: 0; pointer-events: none; }
+.note-scene small { display: block; margin-top: 8px; color: var(--soft); font-size: 12.5px; }
+
+/* Phones: the list, then the note over it */
+@media (max-width: 760px) {
+  .docs { padding: 0; }
+  .docs-top { height: 64px; padding-inline: 20px; }
+  .docs-top nav { gap: 10px; }
+  .docs-window { grid-template-columns: minmax(0, 1fr); border-radius: 24px 24px 0 0; }
+  .docs-sheet { display: none; margin: 0; border-radius: 0; }
+  .docs[data-open] .docs-list { display: none; }
+  .docs[data-open] .docs-sheet { display: block; }
+  .docs:not([data-open]) .docs-list li a { background: none; }
+  .docs:not([data-open]) .docs-list li + li::before { opacity: 1; }
+  .docs-list li span { font-size: 16px; }
+  .docs-list { width: auto; }
+  .docs-toggle { display: none !important; }
+  .docs-back { display: flex; min-height: 44px; align-items: center; gap: 3px; color: var(--link); font-size: 16px; }
+  .note { padding: 10px 20px 56px; }
+  .docs-window[data-wide] { grid-template-columns: minmax(0, 1fr); }
+  .docs-window[data-wide] .docs-list { visibility: visible; }
+}
+
+@media (max-width: 420px) {
+  .docs-top > a span { display: none; }
+}
+
+@media print {
+  .docs { display: block; height: auto; padding: 0; background: none; }
+  .docs-top, .docs-list, .docs-skip, .docs-bar, .note-code button, .note-next { display: none; }
+  .docs-window { display: block; overflow: visible; box-shadow: none; }
+  .docs-sheet { display: block; overflow: visible; box-shadow: none; }
+}

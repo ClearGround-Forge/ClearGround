@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { getTheme, useTheme } from "../appearance";
 import { cx, prefersReducedMotion } from "../theme";
 import { SLOW_SERVER } from "./api";
 import { mountMap } from "./drawMap";
@@ -33,12 +34,13 @@ function Tool({ label, onClick, children }) {
 }
 
 export default function MapPage({ analysis, layers, ask }) {
+  const theme = useTheme();
   const { preset, word, result, state, running, slow } = analysis;
   const box = useRef(null), map = useRef(null);
   const shownRun = useRef(result?.run);         // the run that was already done when the page or event opened
   const shownPreset = useRef(preset.id);
   const [tile, setTile] = useState(null);
-  const [broken, setBroken] = useState(false);
+  const [ground, setGround] = useState("loading");
   const [hover, setHover] = useState(null);     // land type under the pointer
   const [picked, setPicked] = useState(null);   // land type held down in the list
 
@@ -49,10 +51,10 @@ export default function MapPage({ analysis, layers, ask }) {
   useEffect(() => {
     try {
       map.current = mountMap(box.current, {
-        bbox: preset.bbox, padding, still: prefersReducedMotion(), onTile: setTile, onBroken: setBroken,
+        bbox: preset.bbox, padding, still: prefersReducedMotion(), initialTheme: getTheme(), onTile: setTile, onGround: setGround,
       });
     } catch {                                   // no WebGL
-      setBroken(true);
+      setGround("unavailable");
       return;
     }
     return () => { map.current.stop(); map.current = null; };
@@ -70,6 +72,7 @@ export default function MapPage({ analysis, layers, ask }) {
     map.current?.show(result, result?.run !== shownRun.current);
   }, [result]);
   useEffect(() => { map.current?.set({ layers, focus }); }, [layers, focus]);
+  useEffect(() => { map.current?.setTheme(theme); }, [theme]);
 
   const pickLand = (group) => {
     const next = group === picked ? null : group;
@@ -81,11 +84,21 @@ export default function MapPage({ analysis, layers, ask }) {
     <HitList key={result.run} result={result} layers={layers} focus={focus} setFocus={setHover} picked={picked} onPick={pickLand} />
   );
   const text = tile && readTile(tile.properties, word);
+  const groundMessage = {
+    loading: "Loading street map…",
+    failed: "Street map tiles couldn’t load.",
+    unavailable: "This browser couldn’t start the interactive map.",
+  }[ground];
 
   return (
     <div className="relative h-dvh min-h-[560px] overflow-hidden max-lg:flex max-lg:h-auto max-lg:flex-col max-lg:overflow-visible max-lg:pt-20 max-lg:pb-7">
-      <div className="absolute inset-0 max-lg:relative max-lg:order-2 max-lg:mt-6 max-lg:h-[min(104vw,620px)]">
+      <div className="absolute inset-0 bg-map max-lg:relative max-lg:order-2 max-lg:mt-6 max-lg:h-[min(104vw,620px)]">
         <div ref={box} className="size-full [&_canvas]:-outline-offset-2!" />
+        {groundMessage && (
+          <div className="pointer-events-none absolute inset-x-4 top-[min(18%,124px)] z-1 text-center max-lg:top-4">
+            <p role="status" className="inline-block rounded-lg border border-hair bg-bg px-3 py-2 text-[13px] text-muted">{groundMessage}</p>
+          </div>
+        )}
         {text && (
           <p
             className="glass pointer-events-none absolute z-2 -translate-x-1/2 -translate-y-full rounded-lg px-3 py-2 text-[13px] leading-[1.45] whitespace-nowrap"
@@ -99,9 +112,9 @@ export default function MapPage({ analysis, layers, ask }) {
       </div>
 
       {/* The map melts into the page where the text sits */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-linear-to-b from-bg from-35% to-transparent max-lg:hidden" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-linear-to-t from-bg from-40% to-transparent max-lg:hidden" />
-      <div aria-hidden="true" className={cx("pointer-events-none absolute inset-y-0 right-0 w-80 bg-linear-to-l from-bg from-60% to-transparent transition-opacity duration-500 max-lg:hidden", !result && "opacity-0")} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-(--map-top-fade) bg-linear-to-b from-bg from-35% to-transparent max-lg:hidden" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-(--map-bottom-fade) bg-linear-to-t from-bg from-40% to-transparent max-lg:hidden" />
+      <div aria-hidden="true" className={cx("pointer-events-none absolute inset-y-0 right-0 w-80 bg-linear-to-l from-bg from-(--map-side-fade-start) to-transparent transition-opacity duration-500 max-lg:hidden", !result && "opacity-0")} />
 
       <EventHeader
         preset={preset}
@@ -133,11 +146,10 @@ export default function MapPage({ analysis, layers, ask }) {
             )}
           </p>
           <p className="mt-2 text-[13px] leading-[1.6] text-muted">
-            {broken && "The street map didn’t load. "}
             {predictionWarning(result)}
             {hidden > 0 && (
               <span className="ml-3 inline-flex items-center gap-2">
-                <span aria-hidden="true" className="size-2.5 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/.6)_0_1px,transparent_1px_3px)]" />
+                <span aria-hidden="true" className="size-2.5 bg-[repeating-linear-gradient(135deg,rgb(var(--theme-ink)/.6)_0_1px,transparent_1px_3px)]" />
                 {area(hidden)} under cloud
               </span>
             )}

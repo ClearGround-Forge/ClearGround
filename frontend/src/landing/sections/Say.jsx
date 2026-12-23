@@ -58,7 +58,7 @@ export default function Say() {
 
           <div aria-hidden="true" className="mt-10 flex gap-2">
             {LINES.map((_, k) => (
-              <i key={k} className={cx("h-px w-6 transition-colors duration-300", k <= step ? "bg-fg" : "bg-white/20")} />
+              <i key={k} className={cx("h-px w-6 transition-colors duration-300", k <= step ? "bg-fg" : "bg-fg/20")} />
             ))}
           </div>
         </div>
