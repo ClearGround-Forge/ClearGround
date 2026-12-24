@@ -28,7 +28,7 @@
       64,
       3
     ],
-    "source": "stac_cog:S2A_T11SLT_20250112T183727_L2A"
+    "source": "stac_cog:S2A_T11SLT_20250102T183754_L2A"
   },
   "geojson": {
     "type": "FeatureCollection",

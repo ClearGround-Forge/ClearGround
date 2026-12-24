@@ -20,14 +20,15 @@ VALID_FRAC_MIN = 0.50
 HAZARD_FRAC_MIN = 0.10
 CONF_MIN = 0.50
 
+# (before, after) for each preset, as named in the STAC collection
 SCENE_IDS: dict[str, list[str]] = {
     "thessaly_flood_2023": [
-        "S2A_MSIL2A_20230902T090601_R050_T34SFJ_20240825T114259",
-        "S2A_MSIL2A_20230922T090701_R050_T34SFJ_20241027T090232",
+        "S2B_T34SFJ_20230831T092417_L2A",
+        "S2B_T34SFJ_20230910T092927_L2A",
     ],
     "palisades_wildfire_2025": [
-        "S2B_MSIL2A_20241218T183709_R027_T11SLT_20241218T222347",
-        "S2A_MSIL2A_20250112T183731_R027_T11SLT_20250112T222951",
+        "S2A_T11SLT_20250102T183754_L2A",
+        "S2A_T11SLT_20250112T183727_L2A",
     ],
 }
 
@@ -122,7 +123,7 @@ def _fetch_real_tiles_rgb(
     scene_ids = SCENE_IDS.get(preset_id)
     if not scene_ids:
         return None
-    post_scene_id = scene_ids[-1]
+    pre_scene_id = scene_ids[0]  # land cover is what stood there before the event
     try:
         from pystac_client import Client
         import rasterio
@@ -130,23 +131,9 @@ def _fetch_real_tiles_rgb(
         from rasterio.warp import transform_bounds
 
         client = Client.open(STAC_URL)
-        items = list(client.search(collections=[COLLECTION_ID], ids=[post_scene_id]).items())
-        if not items and preset_id in STAC_FALLBACK_QUERIES:
-            fb_bbox, fb_dt = STAC_FALLBACK_QUERIES[preset_id]
-            candidates = list(
-                client.search(collections=[COLLECTION_ID], bbox=fb_bbox, datetime=fb_dt).items()
-            )
-            if candidates:
-                candidates.sort(key=lambda it: float((it.properties or {}).get("eo:cloud_cover", 999.0)))
-                items = [candidates[0]]
-                logger.info(
-                    "Resolved STAC item by bbox/datetime for preset=%s -> %s (clouds=%s)",
-                    preset_id,
-                    candidates[0].id,
-                    (candidates[0].properties or {}).get("eo:cloud_cover"),
-                )
+        items = list(client.search(collections=[COLLECTION_ID], ids=[pre_scene_id]).items())
         if not items:
-            logger.warning("STAC returned 0 items for preset=%s item_id=%s", preset_id, post_scene_id)
+            logger.warning("STAC returned 0 items for preset=%s item_id=%s", preset_id, pre_scene_id)
             return None
 
         item = items[0]
@@ -182,7 +169,7 @@ def _fetch_real_tiles_rgb(
             type(exc).__name__,
             exc,
             preset_id,
-            post_scene_id,
+            pre_scene_id,
         )
         return None
 

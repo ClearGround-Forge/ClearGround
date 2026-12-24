@@ -18,7 +18,7 @@ def test_committed_cache_cites_the_scenes_it_was_built_from(preset):
     before, after = payload["receipts"]["stac_scene_ids"]
     assert preset["before_date"].replace("-", "") in before
     assert preset["after_date"].replace("-", "") in after
-    assert payload["tiles_cache"]["source"].removeprefix("stac_cog:") in (before, after)
+    assert payload["tiles_cache"]["source"] == f"stac_cog:{before}"
 
 
 def _build(monkeypatch, tmp_path, preset_id, tile_scene, hazard_scenes):
