@@ -30,6 +30,19 @@ def test_predict_mock():
     assert lines == body["brief"]["affected_km2"]
 
 
+def test_predict_mock_row_zero_is_north():
+    body = client.post(
+        "/predict", json={"preset_id": "thessaly_flood_2023", "model": "int8"}
+    ).json()
+    _, south, _, north = body["bbox"]
+    lats = {}
+    for f in body["geojson"]["features"]:
+        ring = f["geometry"]["coordinates"][0]
+        lats[f["properties"]["row"]] = (min(p[1] for p in ring), max(p[1] for p in ring))
+    assert lats[0][1] == north
+    assert lats[body["grid"]["rows"] - 1][0] == south
+
+
 def test_predict_unknown_preset():
     res = client.post("/predict", json={"preset_id": "nope", "model": "int8"})
     assert res.status_code == 404

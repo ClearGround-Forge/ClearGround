@@ -68,7 +68,7 @@ def _tile(preset, row, col):
     lon_step = (max_lon - min_lon) / COLS
     lat_step = (max_lat - min_lat) / ROWS
     lon = min_lon + col * lon_step
-    lat = min_lat + row * lat_step
+    lat = max_lat - (row + 1) * lat_step  # row 0 is the northern edge, like the live grid
     ring = [
         [round(lon, 6), round(lat, 6)],
         [round(lon + lon_step, 6), round(lat, 6)],
