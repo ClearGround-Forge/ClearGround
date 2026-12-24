@@ -2,18 +2,30 @@ import { useEffect, useRef, useState } from "react";
 import { Cta } from "../components/Buttons";
 import { cx, prefersReducedMotion } from "../theme";
 import { SLOW_SERVER } from "./api";
+import { TerrainAttribution } from "./MapAttribution";
 import { mountSheets } from "./drawSheets";
 import { LAYER_OF, area, colorOf, day } from "./land";
+import { loadTerrain } from "./terrain";
 import { Split, predictionWarning } from "./parts";
 
 // The event's ground as one sheet. What was hit rises off it after a run.
-function Ground({ result, layers, focus }) {
+function Ground({ bbox, result, layers, focus }) {
   const stage = useRef(null), canvas = useRef(null), sheet = useRef(null);
 
   useEffect(() => {
     sheet.current = mountSheets(stage.current, canvas.current, { still: prefersReducedMotion(), single: true });
     return () => sheet.current.stop();
   }, []);
+  const [west, south, east, north] = bbox;
+  useEffect(() => {
+    let active = true;
+    loadTerrain([west, south, east, north]).then((terrain) => {
+      if (active) sheet.current.setTerrain(terrain);
+    }).catch(() => {
+      // Without heights the sheet lies flat.
+    });
+    return () => { active = false; };
+  }, [west, south, east, north]);
   useEffect(() => { sheet.current.show(result); }, [result]);
   useEffect(() => { sheet.current.set({ layers, focus }); }, [layers, focus]);
 
@@ -33,7 +45,7 @@ function Event({ event, layers, focus, setFocus, largest, onOpen }) {
   return (
     <li className="flex min-w-0 flex-col">
       <a href="#overview" onClick={onOpen} className="group flex flex-1 flex-col">
-        <Ground result={result} layers={layers} focus={focus} />
+        <Ground bbox={preset.bbox} result={result} layers={layers} focus={focus} />
         <h2 className="mt-5 text-[20px] leading-tight font-light tracking-[-0.02em] decoration-fg/40 decoration-1 underline-offset-6 group-hover:underline">
           {preset.name}
         </h2>
@@ -121,7 +133,7 @@ export default function Events({ analysis, layers }) {
             </button>
           ))}
         </div>
-        <p className="flex-none">{[...new Set(done.map((e) => predictionWarning(e.result)).filter(Boolean))].join(" ")}</p>
+        <p className="flex-none">{[...new Set(done.map((e) => predictionWarning(e.result)).filter(Boolean))].join(" ")} <span className="text-[11px]">© <TerrainAttribution /></span></p>
       </footer>
     </div>
   );

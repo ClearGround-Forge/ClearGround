@@ -7,3 +7,8 @@ export default function MapAttribution() {
     ))}</>
   );
 }
+
+// Credit for the heights the sheets are drawn with
+export function TerrainAttribution() {
+  return <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer" className="hover:text-fg">Terrain Tiles</a>;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cx, prefersReducedMotion } from "../theme";
 import { day, readTile } from "./land";
 import { mountSheets } from "./drawSheets";
+import { loadTerrain } from "./terrain";
 
 // Names a sheet; press it to see that sheet alone
 function SheetLabel({ ref, name, date, receipt, view, setView }) {
@@ -54,6 +55,11 @@ export default function Sheets({ preset, result, running, layers, focus, word })
       if (active) stop = mountSheetBasemap(ground.current, [west, south, east, north], sheets.current.setBasemap);
     }).catch(() => {
       // The grid remains usable if the map renderer or WebGL is unavailable.
+    });
+    loadTerrain([west, south, east, north]).then((terrain) => {
+      if (active) sheets.current.setTerrain(terrain);
+    }).catch(() => {
+      // Without heights the sheets lie flat.
     });
     return () => { active = false; stop?.(); };
   }, [west, south, east, north]);

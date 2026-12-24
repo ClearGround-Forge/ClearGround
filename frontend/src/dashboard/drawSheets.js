@@ -6,7 +6,8 @@ import { getTheme, subscribeToTheme } from "../appearance";
 
 // The logo's own angles: east runs right and down, south runs left and down
 const EX = 410, EY = 145, SX = -430, SY = 225, WIDE = 840, TALL = 370;
-const PREVIEW_SIZE = 20, SCAN_MS = 1900;
+const PREVIEW_SIZE = 20, SCAN_MS = 1900;   // the analysis grid is 20 x 20
+const SUB = 3;                             // each tile is drawn as 3 x 3, so the ground can bend within it
 const LIFT = { high: 34, medium: 10, low: 6, info: 4 };
 const GLOW = { high: 1, medium: 0.76, low: 0.62, info: 0.8 };
 const HILL = 62;
@@ -32,13 +33,17 @@ const out = (t) => 1 - (1 - t) ** 3;
 // `focus` is the land type to keep lit, or a list of them.
 export function mountSheets(stage, canvas, { scene, still, single = false, onTile, onLayout }) {
   const ctx = canvas.getContext("2d");
-  let rows = scene?.n ?? PREVIEW_SIZE, cols = rows;
-  let tileRows = rows, tileCols = cols;
+  let tileRows = scene?.n ?? PREVIEW_SIZE, tileCols = tileRows;
+  let rows = scene ? scene.n : tileRows * SUB, cols = rows;
+  let heights = scene?.height ?? null, terrain = null, peak = 0;
   // How far the ground reaches above the sheet's back edges, so hills never leave the stage
-  let peak = 0;
-  for (let j = 0; j < rows && scene; j++) for (let i = 0; i < cols; i++) {
-    peak = Math.max(peak, scene.height[j * cols + i] * HILL - (i * EY / cols + j * SY / rows));
+  function findPeak() {
+    peak = 0;
+    for (let j = 0; j < rows && heights; j++) for (let i = 0; i < cols; i++) {
+      peak = Math.max(peak, heights[j * cols + i] * HILL - (i * EY / cols + j * SY / rows));
+    }
   }
+  findPeak();
   let W = 0, H = 0, s = 1, dpr = 1, left = 0, frame = 0, last = 0;
   let result = null, hits = [], startedAt = 0, tile = null;
   let props = { apart: false, view: single ? "after" : "both", focus: null, layers: {} };
@@ -49,7 +54,8 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
 
   const px = (u, v) => left + (430 + u * EX + v * SX) * s;
   const py = (u, v) => (u * EY + v * SY) * s;
-  const hill = (i, j) => scene ? scene.height[Math.min(rows - 1, j) * cols + Math.min(cols - 1, i)] * HILL * s : 0;
+  const heightAt = (i, j) => heights ? heights[Math.max(0, Math.min(rows - 1, j)) * cols + Math.max(0, Math.min(cols - 1, i))] : 0;
+  const hill = (i, j) => heightAt(i, j) * HILL * s;
 
   // One diamond on a sheet whose back corner is at height y
   function cell(c, i, j, y, size = 0.84) {
@@ -62,6 +68,36 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     c.fill();
   }
 
+  // Lay the basemap over the ground: one piece per cell, tilted to meet its
+  // neighbours and lapped under them so steep ground shows no cracks
+  function drape(c, pad) {
+    const lap = 0.6, { width, height } = basemap;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const du = (heightAt(i + 1, j) - heightAt(i - 1, j)) / 2 * cols, dv = (heightAt(i, j + 1) - heightAt(i, j - 1)) / 2 * rows;
+      const flat = heightAt(i, j) - du * (i + 0.5) / cols - dv * (j + 0.5) / rows;
+      const u0 = Math.max(0, (i - lap) / cols), u1 = Math.min(1, (i + 1 + lap) / cols);
+      const v0 = Math.max(0, (j - lap) / rows), v1 = Math.min(1, (j + 1 + lap) / rows);
+      c.save();
+      c.transform(EX * s, (EY - HILL * du) * s, SX * s, (SY - HILL * dv) * s, px(0, 0), pad - HILL * flat * s);
+      c.drawImage(basemap, u0 * width, v0 * height, (u1 - u0) * width, (v1 - v0) * height, u0, v0, u1 - u0, v1 - v0);
+      c.restore();
+    }
+  }
+
+  // How much the ground climbs from the west. A tile keeps one shade, so its sub tiles share this.
+  function slopes() {
+    if (scene) return (i, j) => heightAt(i, j) - heightAt(i - 1, j);
+    if (!heights) return () => 0;
+    const mean = new Float32Array(tileRows * tileCols);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      mean[Math.floor(j / SUB) * tileCols + Math.floor(i / SUB)] += heights[j * cols + i] / SUB ** 2;
+    }
+    return (i, j) => {
+      const at = Math.floor(j / SUB) * tileCols, col = Math.floor(i / SUB);
+      return mean[at + col] - mean[at + Math.max(0, col - 1)];
+    };
+  }
+
   // The still parts are drawn once per size and moved around as images
   function plate(values) {
     const el = document.createElement("canvas"), pad = HILL * 1.6 * s;
@@ -69,19 +105,17 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     const c = el.getContext("2d");
     c.scale(dpr, dpr);
     if (basemap) {
-      c.save();
-      c.transform(EX * s, EY * s, SX * s, SY * s, px(0, 0), pad);
-      c.drawImage(basemap, 0, 0, 1, 1);
-      c.restore();
+      drape(c, pad);
       c.globalAlpha = 0.24;
     } else {
       c.fillStyle = palette.grid;
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(c, i, j, pad - hill(i, j), 1.5);
     }
+    const climb = slopes();
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const at = j * cols + i;
-        const slope = scene ? (scene.height[at] - scene.height[j * cols + Math.max(0, i - 1)]) * 2.2 : 0;
+        const slope = climb(i, j) * 2.2;
         const tone = (values?.[at] ?? 0.16) * (1 + slope) + Math.max(0, slope) * 0.1;
         c.fillStyle = palette.tiles[Math.round(clamp(tone) * 32)];
         cell(c, i, j, pad - hill(i, j));
@@ -99,6 +133,14 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     left = (W - WIDE * s) / 2;
     paintPlates();
     now.gap = gapTarget();
+  }
+
+  // Fit the ground to the grid
+  function shape() {
+    rows = tileRows * SUB; cols = tileCols * SUB;
+    heights = terrain?.(rows, cols) ?? null;
+    findPeak();
+    size();
   }
 
   function paintPlates() {
@@ -164,9 +206,9 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
       const u = (tile.col + du) / tileCols, v = (tile.row + dv) / tileRows;
       return [px(u, v), topOf(which) + py(u, v) - hill(Math.round(u * cols), Math.round(v * rows))];
     };
-    for (const which of ["before", "after"]) {
-      line([[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([a, b]) => at(which, a, b)), now[which]);
-    }
+    const steps = [0, 1 / 3, 2 / 3];   // the outline bends with the ground
+    const edge = [...steps.map((t) => [t, 0]), ...steps.map((t) => [1, t]), ...steps.map((t) => [1 - t, 1]), ...steps.map((t) => [0, 1 - t]), [0, 0]];
+    for (const which of ["before", "after"]) line(edge.map(([a, b]) => at(which, a, b)), now[which]);
     const both = Math.min(now.before, now.after) * 0.5;
     for (const [a, b] of [[0, 1], [1, 0], [1, 1]]) line([at("after", a, b), at("before", a, b)], both, [2, 3]);
   }
@@ -214,9 +256,15 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     const x = e.clientX - box.left, y = e.clientY - box.top;
     for (const which of ["after", "before"]) {
       if (now[which] < 0.5) continue;
-      const dx = (x - left) / s - 430, dy = (y - topOf(which)) / s, det = EX * SY - SX * EY;
-      const u = (dx * SY - SX * dy) / det, v = (EX * dy - EY * dx) / det;
-      if (u >= 0 && v >= 0 && u < 1 && v < 1) return { col: Math.floor(u * tileCols), row: Math.floor(v * tileRows) };
+      const dx = (x - left) / s - 430, det = EX * SY - SX * EY;
+      // Look from the highest ground down: the first ground met is the one in front
+      for (let up = heights ? HILL : 0; up >= 0; up--) {
+        const dy = (y - topOf(which)) / s + up;
+        const u = (dx * SY - SX * dy) / det, v = (EX * dy - EY * dx) / det;
+        if (u < 0 || v < 0 || u >= 1 || v >= 1) continue;
+        if (heightAt(Math.floor(u * cols), Math.floor(v * rows)) * HILL < up) continue;
+        return { col: Math.floor(u * tileCols), row: Math.floor(v * tileRows) };
+      }
     }
     return null;
   }
@@ -248,17 +296,15 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   return {
     set(next) { props = { ...props, ...next }; wake(); },
     setBasemap(image) { basemap = image; paintPlates(); },
+    setTerrain(next) { terrain = next; shape(); },
     // Give every hit cell its tile's land type; without a cell mask the whole tile counts
     show(next) {
       result = next; hits = []; now.groups = {};
-      tileRows = next?.grid.rows ?? PREVIEW_SIZE;
-      tileCols = next?.grid.cols ?? PREVIEW_SIZE;
+      // Between runs the empty grid keeps the size of the last real one
+      tileRows = next?.grid.rows ?? tileRows;
+      tileCols = next?.grid.cols ?? tileCols;
       if (tile) point(null);
-      if (!scene && (rows !== tileRows || cols !== tileCols)) {
-        rows = tileRows;
-        cols = tileCols;
-        size();
-      }
+      if (!scene && (rows !== tileRows * SUB || cols !== tileCols * SUB)) shape();
       if (next) {
         const tiles = new Map(next.geojson.features.map(({ properties: p }) => [p.row * tileCols + p.col, p]));
         for (let j = 0; j < rows; j++) {
