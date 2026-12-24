@@ -3,6 +3,7 @@ import { SLOW_SERVER } from "./api";
 import { area } from "./land";
 import { EventHeader, HitList, Split, predictionWarning } from "./parts";
 import Sheets from "./Sheets";
+import MapAttribution from "./MapAttribution";
 
 export default function Overview({ analysis, layers, ask }) {
   const { preset, word, result, state, running, slow } = analysis;
@@ -58,6 +59,7 @@ export default function Overview({ analysis, layers, ask }) {
             <span className="block">Schematic tile grid</span>
             {result && <span className="block">{result.model.toUpperCase()} · {Math.round(result.timing.ml_ms)} ms inference</span>}
             {predictionWarning(result)}
+            <span className="block text-[11px]"><MapAttribution /></span>
           </p>
         </div>
         <div className="mt-4 h-5">

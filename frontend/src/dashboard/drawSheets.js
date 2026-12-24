@@ -45,6 +45,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
   const now = { gap: 0, before: single ? 0 : 1, after: 1, groups: {} };
   const plates = {};
   let palette = PALETTES[getTheme()];
+  let basemap = null;
 
   const px = (u, v) => left + (430 + u * EX + v * SX) * s;
   const py = (u, v) => (u * EY + v * SY) * s;
@@ -67,8 +68,16 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
     el.width = W * dpr; el.height = (TALL * s + pad + 4) * dpr;
     const c = el.getContext("2d");
     c.scale(dpr, dpr);
-    c.fillStyle = palette.grid;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(c, i, j, pad - hill(i, j), 1.5);
+    if (basemap) {
+      c.save();
+      c.transform(EX * s, EY * s, SX * s, SY * s, px(0, 0), pad);
+      c.drawImage(basemap, 0, 0, 1, 1);
+      c.restore();
+      c.globalAlpha = 0.24;
+    } else {
+      c.fillStyle = palette.grid;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cell(c, i, j, pad - hill(i, j), 1.5);
+    }
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
         const at = j * cols + i;
@@ -94,8 +103,8 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
 
   function paintPlates() {
     if (!W || !H) return;
-    if (!single) plates.before = plate(scene?.before);
     plates.after = plate(scene?.after);
+    if (!single) plates.before = scene ? plate(scene.before) : plates.after;
     wake();
   }
   const gapTarget = () => single ? 0 : TALL * s * (props.apart ? 0.74 : 0.3);
@@ -238,6 +247,7 @@ export function mountSheets(stage, canvas, { scene, still, single = false, onTil
 
   return {
     set(next) { props = { ...props, ...next }; wake(); },
+    setBasemap(image) { basemap = image; paintPlates(); },
     // Give every hit cell its tile's land type; without a cell mask the whole tile counts
     show(next) {
       result = next; hits = []; now.groups = {};

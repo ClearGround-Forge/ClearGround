@@ -4,6 +4,12 @@ const FONT = ["Noto Sans Regular"];
 const NAME = ["coalesce", ["get", "name:en"], ["get", "name:latin"], ["get", "name"]];
 const HALO = { "text-halo-color": "#000", "text-halo-width": 1.4 };
 
+export const MAP_SOURCES = [
+  ["OpenStreetMap", "https://www.openstreetmap.org/copyright"],
+  ["OpenMapTiles", "https://www.openmaptiles.org/"],
+  ["OpenFreeMap", "https://openfreemap.org"],
+];
+
 const empty = () => ({ type: "geojson", data: { type: "FeatureCollection", features: [] } });
 const grow = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];
 const base = (id, type, layer, rest) => ({ id, type, source: "ground", "source-layer": layer, ...rest });
@@ -92,7 +98,7 @@ export function initialMapStyle(theme) {
 
 export function applyMapTheme(map, theme) {
   for (const { id, paint } of mapStyle.layers) {
-    if (!LIGHT_PAINT[id]) continue;
+    if (!LIGHT_PAINT[id] || !map.getLayer(id)) continue;
     for (const [property, value] of Object.entries(LIGHT_PAINT[id])) {
       map.setPaintProperty(id, property, theme === "light" ? value : paint[property]);
     }
