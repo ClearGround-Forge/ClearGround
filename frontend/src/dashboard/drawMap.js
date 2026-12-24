@@ -1,13 +1,9 @@
 /* The Map page's map. Every tile that was hit is a square, sized by how much of it was hit
    and coloured by land type; the more urgent the land, the more
    solid the square. Tiles hidden by cloud are striped: nobody has checked them. */
-import { LngLatBounds, Map as Ground, setWorkerUrl } from "maplibre-gl";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { Ground, LngLatBounds } from "./mapRenderer";
 import { LAYER_OF, colorOf, groupOf } from "./land";
 import { applyMapTheme, initialMapStyle } from "./mapStyle";
-
-setWorkerUrl(workerUrl);
 
 const SCAN_MS = 1500, SOFT = 4;   // SOFT: how many rows behind the scan line are still fading in
 const SOLID = { high: 0.95, medium: 0.66, low: 0.5, info: 0.6 };

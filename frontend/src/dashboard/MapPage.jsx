@@ -5,17 +5,12 @@ import { SLOW_SERVER } from "./api";
 import { mountMap } from "./drawMap";
 import { area, readTile, spot } from "./land";
 import { EventHeader, HitList, predictionWarning } from "./parts";
+import MapAttribution from "./MapAttribution";
 
 // Room the header, the list and the totals take from the map. On a phone they sit around it.
 const padding = () => (matchMedia("(max-width: 860px)").matches
   ? 20
   : { top: 116, right: 290, bottom: 128, left: 48 });
-
-const SOURCES = [
-  ["OpenStreetMap", "https://www.openstreetmap.org/copyright"],
-  ["OpenMapTiles", "https://www.openmaptiles.org/"],
-  ["OpenFreeMap", "https://openfreemap.org"],
-];
 
 function Tool({ label, onClick, children }) {
   return (
@@ -164,9 +159,7 @@ export default function MapPage({ analysis, layers, ask }) {
             </Tool>
           </div>
           <p className="text-right text-[11px] leading-[1.6] text-muted max-lg:text-left">
-            © {SOURCES.map(([name, href], i) => (
-              <span key={name}>{i > 0 && ", "}<a href={href} target="_blank" rel="noreferrer" className="hover:text-fg">{name}</a></span>
-            ))}
+            <MapAttribution />
             <br />
             Contains modified Copernicus Sentinel data
             <br />

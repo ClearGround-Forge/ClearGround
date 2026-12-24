@@ -27,6 +27,7 @@ function SheetLabel({ ref, name, date, receipt, view, setView }) {
 
 export default function Sheets({ preset, result, running, layers, focus, word }) {
   const stage = useRef(null), canvas = useRef(null), sheets = useRef(null);
+  const ground = useRef(null);
   const before = useRef(null), after = useRef(null);
   const [view, setView] = useState("both");
   const [tile, setTile] = useState(null);
@@ -46,6 +47,17 @@ export default function Sheets({ preset, result, running, layers, focus, word })
     return () => sheets.current.stop();
   }, []);
 
+  const [west, south, east, north] = preset.bbox;
+  useEffect(() => {
+    let active = true, stop;
+    import("./sheetBasemap").then(({ mountSheetBasemap }) => {
+      if (active) stop = mountSheetBasemap(ground.current, [west, south, east, north], sheets.current.setBasemap);
+    }).catch(() => {
+      // The grid remains usable if the map renderer or WebGL is unavailable.
+    });
+    return () => { active = false; stop?.(); };
+  }, [west, south, east, north]);
+
   useEffect(() => { sheets.current.show(result); }, [result]);
   useEffect(() => {
     sheets.current.set({ apart: running || !!result, view, focus, layers });
@@ -56,7 +68,10 @@ export default function Sheets({ preset, result, running, layers, focus, word })
   const text = p && readTile(p, word);
   return (
     <div ref={stage} className="relative h-full min-h-0 touch-pan-y select-none">
-      <canvas ref={canvas} role="img" aria-label={`${preset.name}: schematic before and after tile grids`} className="absolute inset-0 size-full" />
+      <div aria-hidden="true" inert className="pointer-events-none absolute size-0 overflow-hidden">
+        <div ref={ground} className="size-[896px]" />
+      </div>
+      <canvas ref={canvas} role="img" aria-label={`${preset.name}: before and after analysis grids`} className="absolute inset-0 size-full" />
       <SheetLabel ref={after} name="After" date={preset.after_date} receipt={result?.receipts.after} view={view} setView={setView} />
       <SheetLabel ref={before} name="Before" date={preset.before_date} receipt={result?.receipts.before} view={view} setView={setView} />
       {text && (
