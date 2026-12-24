@@ -125,7 +125,7 @@ def predict(preset, model):
                        "fp32": {"size_mb": 44.72, "p50_ms_per_tile": 2.851, "p50_ms_batch64": 182.48, "top1_acc": 0.9874},
                        "int8": {"size_mb": 11.3, "p50_ms_per_tile": 1.572, "p50_ms_batch64": 100.58, "top1_acc": 0.9856},
                        "speedup_x": 1.81, "size_reduction_pct": 74.7,
-                       "hardware": stats.get("hardware", {})},
+                       "hardware": {"cpu_count": 2, "intra_op_threads": 2, "ort_version": stats.get("hardware", {}).get("ort_version", "")}},
         "timing": {"gis_ms": 0.0, "ml_ms": ml_ms, "fusion_ms": 0.0, "total_ms": ml_ms},
         "warnings": [],
     }
