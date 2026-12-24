@@ -127,5 +127,5 @@ def predict(preset, model):
                        "speedup_x": 1.81, "size_reduction_pct": 74.7,
                        "hardware": stats.get("hardware", {})},
         "timing": {"gis_ms": 0.0, "ml_ms": ml_ms, "fusion_ms": 0.0, "total_ms": ml_ms},
-        "warnings": ["HAZARD PLACEHOLDER"],
+        "warnings": [],
     }
