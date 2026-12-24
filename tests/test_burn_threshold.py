@@ -19,6 +19,7 @@ def test_only_drops_above_the_contract_threshold_count_as_burned(stac):
     stac.bands.update({
         f"{before}/nir": halves(750, 750), f"{before}/swir22": halves(250, 250),
         f"{after}/nir": halves(650, 550), f"{after}/swir22": halves(350, 450),
+        f"{before}/green": halves(200, 200), f"{before}/swir16": halves(600, 600),   # dry land
     })
     bbox = bc.PRESET_META[preset_id]["bbox"]
     metrics, *_ = bc._fetch_hazard_fractions_from_stac(preset_id, "wildfire", bbox, 1)

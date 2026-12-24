@@ -228,37 +228,33 @@ def _fetch_hazard_fractions_from_stac(
 
         metrics: list[tuple[float, float]] = []
 
-        if hazard == "flood":
-            def _water(item: object, tb: list[float]) -> tuple[np.ndarray, np.ndarray]:
-                valid = build_valid_mask(_read_window(item.assets["scl"].href, tb, Resampling.nearest))
-                green = _harmonize_s2_l2a(_read_window(item.assets["green"].href, tb, Resampling.bilinear))
-                swir16 = _harmonize_s2_l2a(_read_window(item.assets["swir16"].href, tb, Resampling.bilinear))
-                return compute_mndwi(green, swir16) > 0.0, valid
+        def _water(item: object, tb: list[float]) -> np.ndarray:
+            green = _harmonize_s2_l2a(_read_window(item.assets["green"].href, tb, Resampling.bilinear))
+            swir16 = _harmonize_s2_l2a(_read_window(item.assets["swir16"].href, tb, Resampling.bilinear))
+            return compute_mndwi(green, swir16) > 0.0
 
+        def _valid(item: object, tb: list[float]) -> np.ndarray:
+            return build_valid_mask(_read_window(item.assets["scl"].href, tb, Resampling.nearest))
+
+        if hazard == "flood":
             for tb in tile_boxes:
-                water_pre, valid_pre = _water(pre_item, tb)
-                water_post, valid_post = _water(post_item, tb)
-                valid_mask = valid_pre & valid_post
+                valid_mask = _valid(pre_item, tb) & _valid(post_item, tb)
                 valid_frac = float(valid_mask.mean())
                 if valid_frac <= 0.0:
                     metrics.append((0.0, 0.0))
                     continue
                 # Lakes and rivers that were there before the event are not flood
-                new_water = water_post & ~water_pre & valid_mask
+                new_water = _water(post_item, tb) & ~_water(pre_item, tb) & valid_mask
                 metrics.append((valid_frac, float(new_water.sum()) / float(valid_mask.sum())))
             return metrics, "stac_spectral_mndwi", (pre_item.id, post_item.id)
 
         if hazard == "wildfire":
-            scl_pre_href = pre_item.assets["scl"].href
-            scl_post_href = post_item.assets["scl"].href
             nir_pre = pre_item.assets["nir"].href
             swir22_pre = pre_item.assets["swir22"].href
             nir_post = post_item.assets["nir"].href
             swir22_post = post_item.assets["swir22"].href
             for tb in tile_boxes:
-                scl_pre = _read_window(scl_pre_href, tb, Resampling.nearest)
-                scl_post = _read_window(scl_post_href, tb, Resampling.nearest)
-                valid_mask = build_valid_mask(scl_pre) & build_valid_mask(scl_post)
+                valid_mask = _valid(pre_item, tb) & _valid(post_item, tb)
                 valid_frac = float(valid_mask.mean())
                 if valid_frac <= 0.0:
                     metrics.append((0.0, 0.0))
@@ -269,7 +265,8 @@ def _fetch_hazard_fractions_from_stac(
                     _harmonize_s2_l2a(_read_window(nir_post, tb, Resampling.bilinear)),
                     _harmonize_s2_l2a(_read_window(swir22_post, tb, Resampling.bilinear)),
                 )
-                burn_valid = np.isfinite(dnbr) & (dnbr > DNBR_BURN_THRESHOLD) & valid_mask
+                # The sea can't burn, but waves and glint change its dNBR enough to pass the threshold
+                burn_valid = np.isfinite(dnbr) & (dnbr > DNBR_BURN_THRESHOLD) & valid_mask & ~_water(pre_item, tb)
                 hazard_frac = float(burn_valid.sum()) / float(valid_mask.sum())
                 metrics.append((valid_frac, hazard_frac))
             return metrics, "stac_spectral_dnbr", (pre_item.id, post_item.id)

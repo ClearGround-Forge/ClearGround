@@ -14,10 +14,10 @@
   "tile_area_km2": 0.4096,
   "n_tiles": 400,
   "cloud_masked_tiles": 4,
-  "affected_tiles": 267,
+  "affected_tiles": 199,
   "uncertain_tiles": 1,
   "total_km2": 163.84,
-  "affected_km2": 109.3632,
+  "affected_km2": 81.5104,
   "tiles_cache": {
     "file": "tiles_rgb.npz",
     "key": "tiles_rgb",
@@ -4940,7 +4940,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0125",
           "valid_fraction": 0.9990234375,
-          "hazard_fraction": 0.45356793743890517,
+          "hazard_fraction": 0.4533235581622678,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -5057,7 +5057,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0128",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.54296875,
+          "hazard_fraction": 0.541259765625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -5720,7 +5720,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0145",
           "valid_fraction": 0.9736328125,
-          "hazard_fraction": 0.6145937813440321,
+          "hazard_fraction": 0.6130892678034102,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -5798,7 +5798,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0147",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.583251953125,
+          "hazard_fraction": 0.5830078125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -6578,7 +6578,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0167",
           "valid_fraction": 0.98681640625,
-          "hazard_fraction": 0.8537852548243444,
+          "hazard_fraction": 0.8535378525482434,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -7007,7 +7007,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0178",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.00048828125,
+          "hazard_fraction": 0.000244140625,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -7397,7 +7397,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0188",
           "valid_fraction": 0.996826171875,
-          "hazard_fraction": 0.48836639725691894,
+          "hazard_fraction": 0.4866519715895175,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -7436,7 +7436,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0189",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.552734375,
+          "hazard_fraction": 0.551513671875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -7709,7 +7709,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0196",
           "valid_fraction": 0.99658203125,
-          "hazard_fraction": 0.042871141597256246,
+          "hazard_fraction": 0.04262616364527193,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -8177,7 +8177,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0208",
           "valid_fraction": 0.96044921875,
-          "hazard_fraction": 0.3505338078291815,
+          "hazard_fraction": 0.33833248601931876,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8216,7 +8216,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0209",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.349609375,
+          "hazard_fraction": 0.333740234375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8255,7 +8255,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0210",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.764404296875,
+          "hazard_fraction": 0.762939453125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8372,7 +8372,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0213",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.933349609375,
+          "hazard_fraction": 0.932373046875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8450,7 +8450,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0215",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.67919921875,
+          "hazard_fraction": 0.678955078125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8957,7 +8957,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0228",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.660400390625,
+          "hazard_fraction": 0.651123046875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -8996,7 +8996,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0229",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.3408203125,
+          "hazard_fraction": 0.3291015625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9035,7 +9035,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0230",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.30859375,
+          "hazard_fraction": 0.306396484375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9074,7 +9074,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0231",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.40185546875,
+          "hazard_fraction": 0.4013671875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9113,7 +9113,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0232",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.78076171875,
+          "hazard_fraction": 0.771240234375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9152,7 +9152,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0233",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.681884765625,
+          "hazard_fraction": 0.674072265625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9230,7 +9230,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0235",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.169189453125,
+          "hazard_fraction": 0.168701171875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9581,7 +9581,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0244",
           "valid_fraction": 0.9453125,
-          "hazard_fraction": 0.6330061983471075,
+          "hazard_fraction": 0.6190599173553719,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9620,7 +9620,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0245",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.33740234375,
+          "hazard_fraction": 0.33642578125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9659,7 +9659,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0246",
           "valid_fraction": 0.98095703125,
-          "hazard_fraction": 0.7548531607765058,
+          "hazard_fraction": 0.751866600298656,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9698,7 +9698,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0247",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.505615234375,
+          "hazard_fraction": 0.504150390625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9737,7 +9737,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0248",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.527587890625,
+          "hazard_fraction": 0.508544921875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9776,7 +9776,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0249",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.56982421875,
+          "hazard_fraction": 0.54931640625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9815,7 +9815,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0250",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.394775390625,
+          "hazard_fraction": 0.378173828125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9854,7 +9854,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0251",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.1533203125,
+          "hazard_fraction": 0.1455078125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9893,7 +9893,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0252",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.391845703125,
+          "hazard_fraction": 0.36865234375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9932,7 +9932,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0253",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.716064453125,
+          "hazard_fraction": 0.7099609375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -9971,7 +9971,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0254",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.324462890625,
+          "hazard_fraction": 0.322021484375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10322,7 +10322,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0263",
           "valid_fraction": 0.9599609375,
-          "hazard_fraction": 0.7365208545269583,
+          "hazard_fraction": 0.7222787385554426,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10361,7 +10361,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0264",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.353515625,
+          "hazard_fraction": 0.261474609375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10400,7 +10400,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0265",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.274658203125,
+          "hazard_fraction": 0.205810546875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10439,7 +10439,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0266",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.296142578125,
+          "hazard_fraction": 0.294189453125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10478,7 +10478,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0267",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.31591796875,
+          "hazard_fraction": 0.301025390625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10517,7 +10517,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0268",
           "valid_fraction": 0.99755859375,
-          "hazard_fraction": 0.48751835535976507,
+          "hazard_fraction": 0.47944199706314244,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10556,7 +10556,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0269",
           "valid_fraction": 0.951171875,
-          "hazard_fraction": 0.5659650924024641,
+          "hazard_fraction": 0.5616016427104723,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10595,7 +10595,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0270",
           "valid_fraction": 0.98876953125,
-          "hazard_fraction": 0.38839506172839505,
+          "hazard_fraction": 0.3772839506172839,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10634,7 +10634,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0271",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.619384765625,
+          "hazard_fraction": 0.612548828125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10673,7 +10673,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0272",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.427978515625,
+          "hazard_fraction": 0.4111328125,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10712,7 +10712,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0273",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.400146484375,
+          "hazard_fraction": 0.394287109375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -10985,9 +10985,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0280",
           "valid_fraction": 0.99560546875,
-          "hazard_fraction": 0.5583619421284943,
+          "hazard_fraction": 0.05076017655713585,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11024,9 +11024,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0281",
           "valid_fraction": 0.9931640625,
-          "hazard_fraction": 0.3999508357915438,
+          "hazard_fraction": 0.022861356932153392,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11063,7 +11063,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0282",
           "valid_fraction": 0.99072265625,
-          "hazard_fraction": 0.22671266633809758,
+          "hazard_fraction": 0.11310990635781173,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -11102,9 +11102,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0283",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.23876953125,
+          "hazard_fraction": 0.018310546875,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11141,9 +11141,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0284",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.343505859375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11180,9 +11180,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0285",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.278076171875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11219,7 +11219,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0286",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.080810546875,
+          "hazard_fraction": 0.007568359375,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -11258,7 +11258,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0287",
           "valid_fraction": 0.99267578125,
-          "hazard_fraction": 0.08927693064436792,
+          "hazard_fraction": 0.04672897196261682,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -11297,7 +11297,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0288",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.053955078125,
+          "hazard_fraction": 0.049072265625,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -11336,7 +11336,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0289",
           "valid_fraction": 0.996337890625,
-          "hazard_fraction": 0.0686106346483705,
+          "hazard_fraction": 0.06812055868659642,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -11375,7 +11375,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0290",
           "valid_fraction": 0.9638671875,
-          "hazard_fraction": 0.4979736575481256,
+          "hazard_fraction": 0.4764437689969605,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -11414,7 +11414,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0291",
           "valid_fraction": 0.86083984375,
-          "hazard_fraction": 0.7495745887691435,
+          "hazard_fraction": 0.7393647192285876,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -11453,7 +11453,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0292",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.397216796875,
+          "hazard_fraction": 0.39306640625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -11492,7 +11492,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0293",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.13427734375,
+          "hazard_fraction": 0.13232421875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -11765,9 +11765,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0300",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.607421875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11804,9 +11804,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0301",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.5625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11843,9 +11843,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0302",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.6162109375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11882,9 +11882,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0303",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.47607421875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11921,9 +11921,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0304",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.471435546875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11960,9 +11960,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0305",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.506103515625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -11999,9 +11999,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0306",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.401123046875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12038,9 +12038,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0307",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.421875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12077,9 +12077,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0308",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.2724609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12116,7 +12116,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0309",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.083740234375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -12155,7 +12155,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0310",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.041259765625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -12194,7 +12194,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0311",
           "valid_fraction": 0.985595703125,
-          "hazard_fraction": 0.22764429031459005,
+          "hazard_fraction": 0.22368095120138717,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -12233,7 +12233,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0312",
           "valid_fraction": 0.997802734375,
-          "hazard_fraction": 0.1340836799608515,
+          "hazard_fraction": 0.13334964521654025,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -12272,7 +12272,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0313",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.04150390625,
+          "hazard_fraction": 0.041259765625,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -12545,9 +12545,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0320",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.63818359375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12584,9 +12584,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0321",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.674072265625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12623,9 +12623,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0322",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.761474609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12662,9 +12662,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0323",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.60791015625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12701,9 +12701,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0324",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.603515625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12740,9 +12740,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0325",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.558349609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12779,9 +12779,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0326",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.526611328125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12818,9 +12818,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0327",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.609619140625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12857,9 +12857,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0328",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.516845703125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12896,9 +12896,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0329",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.373046875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12935,9 +12935,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0330",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.268310546875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -12974,9 +12974,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0331",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.1015625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13013,7 +13013,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0332",
           "valid_fraction": 0.987060546875,
-          "hazard_fraction": 0.0126143952510512,
+          "hazard_fraction": 0.0002473410833539451,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -13052,7 +13052,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0333",
           "valid_fraction": 0.992919921875,
-          "hazard_fraction": 0.01671994098844357,
+          "hazard_fraction": 0.004179985247110892,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -13325,9 +13325,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0340",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.650634765625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13364,9 +13364,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0341",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.63525390625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13403,9 +13403,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0342",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.584228515625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13442,9 +13442,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0343",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.5341796875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13481,9 +13481,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0344",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.55712890625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13520,9 +13520,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0345",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.51953125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13559,9 +13559,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0346",
           "valid_fraction": 0.99267578125,
-          "hazard_fraction": 0.5201672405312346,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13598,9 +13598,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0347",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.617431640625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13637,9 +13637,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0348",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.517578125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13676,9 +13676,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0349",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.5849609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13715,9 +13715,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0350",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.499755859375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13754,9 +13754,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0351",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.450927734375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13793,9 +13793,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0352",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.228271484375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -13832,7 +13832,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0353",
           "valid_fraction": 0.992431640625,
-          "hazard_fraction": 0.020664206642066422,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -14105,9 +14105,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0360",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.67138671875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14144,9 +14144,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0361",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.69091796875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14183,9 +14183,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0362",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.556396484375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14222,9 +14222,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0363",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.5625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14261,9 +14261,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0364",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.608154296875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14300,9 +14300,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0365",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.489990234375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14339,9 +14339,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0366",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.49169921875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14378,9 +14378,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0367",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.534423828125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14417,9 +14417,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0368",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.479248046875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14456,9 +14456,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0369",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.506591796875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14495,9 +14495,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0370",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.523193359375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14534,9 +14534,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0371",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.51953125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14573,9 +14573,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0372",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.5263671875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14612,9 +14612,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0373",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.151611328125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14651,7 +14651,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0374",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.00341796875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -14690,7 +14690,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0375",
           "valid_fraction": 0.987060546875,
-          "hazard_fraction": 0.0002473410833539451,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -14729,7 +14729,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0376",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.000244140625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -14885,9 +14885,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0380",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.67578125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14924,9 +14924,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0381",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.655029296875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -14963,9 +14963,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0382",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.613037109375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15002,9 +15002,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0383",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.589599609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15041,9 +15041,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0384",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.631591796875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15080,9 +15080,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0385",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.508056640625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15119,9 +15119,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0386",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.549560546875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15158,9 +15158,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0387",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.50732421875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15197,9 +15197,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0388",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.4228515625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15236,9 +15236,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0389",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.4501953125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15275,9 +15275,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0390",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.510498046875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15314,9 +15314,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0391",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.500732421875,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15353,9 +15353,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0392",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.527099609375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15392,9 +15392,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0393",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.36328125,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15431,9 +15431,9 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0394",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.144775390625,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -15470,7 +15470,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0395",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.01708984375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -15509,7 +15509,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0396",
           "valid_fraction": 0.991943359375,
-          "hazard_fraction": 0.002953482648289441,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -15548,7 +15548,7 @@
         "properties": {
           "tile_id": "palisades_wildfire_2025_0397",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.00927734375,
+          "hazard_fraction": 0.0,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
