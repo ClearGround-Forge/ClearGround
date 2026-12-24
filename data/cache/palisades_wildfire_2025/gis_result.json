@@ -4,20 +4,20 @@
   "hazard_fraction_source": "stac_spectral_dnbr",
   "crs": "EPSG:32611",
   "bbox": [
-    -118.7,
-    34.0,
-    -118.45,
-    34.15
+    -118.6,
+    34.01,
+    -118.48,
+    34.11
   ],
   "tile_size_px": 64,
   "tile_size_m": 640.0,
   "tile_area_km2": 0.4096,
   "n_tiles": 16,
-  "cloud_masked_tiles": 16,
-  "affected_tiles": 0,
+  "cloud_masked_tiles": 0,
+  "affected_tiles": 13,
   "uncertain_tiles": 1,
   "total_km2": 6.5536,
-  "affected_km2": 0.0,
+  "affected_km2": 5.3248,
   "tiles_cache": {
     "file": "tiles_rgb.npz",
     "key": "tiles_rgb",
@@ -28,7 +28,7 @@
       64,
       3
     ],
-    "source": "stac_cog:S2B_T11SLT_20241218T183708_L2A"
+    "source": "stac_cog:S2A_T11SLT_20250112T183727_L2A"
   },
   "geojson": {
     "type": "FeatureCollection",
@@ -40,34 +40,34 @@
           "coordinates": [
             [
               [
-                -118.7,
-                34.1125
+                -118.6,
+                34.085
               ],
               [
-                -118.6375,
-                34.1125
+                -118.57,
+                34.085
               ],
               [
-                -118.6375,
-                34.15
+                -118.57,
+                34.11
               ],
               [
-                -118.7,
-                34.15
+                -118.6,
+                34.11
               ],
               [
-                -118.7,
-                34.1125
+                -118.6,
+                34.085
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0000",
-          "valid_fraction": 0.0,
-          "hazard_fraction": 0.0,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.98974609375,
+          "hazard_fraction": 0.15564874198322645,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -79,34 +79,34 @@
           "coordinates": [
             [
               [
-                -118.6375,
-                34.1125
+                -118.57,
+                34.085
               ],
               [
-                -118.575,
-                34.1125
+                -118.53999999999999,
+                34.085
               ],
               [
-                -118.575,
-                34.15
+                -118.53999999999999,
+                34.11
               ],
               [
-                -118.6375,
-                34.15
+                -118.57,
+                34.11
               ],
               [
-                -118.6375,
-                34.1125
+                -118.57,
+                34.085
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0001",
-          "valid_fraction": 0.078125,
-          "hazard_fraction": 0.046875,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.90185546875,
+          "hazard_fraction": 0.7631293990254466,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.4,
           "uncertain": true
         }
@@ -118,34 +118,34 @@
           "coordinates": [
             [
               [
-                -118.575,
-                34.1125
+                -118.53999999999999,
+                34.085
               ],
               [
-                -118.5125,
-                34.1125
+                -118.51,
+                34.085
               ],
               [
-                -118.5125,
-                34.15
+                -118.51,
+                34.11
               ],
               [
-                -118.575,
-                34.15
+                -118.53999999999999,
+                34.11
               ],
               [
-                -118.575,
-                34.1125
+                -118.53999999999999,
+                34.085
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0002",
-          "valid_fraction": 0.125732421875,
-          "hazard_fraction": 0.5805825242718446,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.8369140625,
+          "hazard_fraction": 0.9950408401400234,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -157,34 +157,34 @@
           "coordinates": [
             [
               [
-                -118.5125,
-                34.1125
+                -118.51,
+                34.085
               ],
               [
-                -118.45,
-                34.1125
+                -118.48,
+                34.085
               ],
               [
-                -118.45,
-                34.15
+                -118.48,
+                34.11
               ],
               [
-                -118.5125,
-                34.15
+                -118.51,
+                34.11
               ],
               [
-                -118.5125,
-                34.1125
+                -118.51,
+                34.085
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0003",
-          "valid_fraction": 0.045166015625,
-          "hazard_fraction": 0.15135135135135136,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.873291015625,
+          "hazard_fraction": 0.1836734693877551,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -196,34 +196,34 @@
           "coordinates": [
             [
               [
-                -118.7,
-                34.075
+                -118.6,
+                34.06
               ],
               [
-                -118.6375,
-                34.075
+                -118.57,
+                34.06
               ],
               [
-                -118.6375,
-                34.1125
+                -118.57,
+                34.085
               ],
               [
-                -118.7,
-                34.1125
+                -118.6,
+                34.085
               ],
               [
-                -118.7,
-                34.075
+                -118.6,
+                34.06
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0004",
-          "valid_fraction": 0.0126953125,
-          "hazard_fraction": 0.057692307692307696,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.80810546875,
+          "hazard_fraction": 0.8939577039274924,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -235,34 +235,34 @@
           "coordinates": [
             [
               [
-                -118.6375,
-                34.075
+                -118.57,
+                34.06
               ],
               [
-                -118.575,
-                34.075
+                -118.53999999999999,
+                34.06
               ],
               [
-                -118.575,
-                34.1125
+                -118.53999999999999,
+                34.085
               ],
               [
-                -118.6375,
-                34.1125
+                -118.57,
+                34.085
               ],
               [
-                -118.6375,
-                34.075
+                -118.57,
+                34.06
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0005",
-          "valid_fraction": 0.00830078125,
-          "hazard_fraction": 0.17647058823529413,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.94677734375,
+          "hazard_fraction": 0.8958225889633832,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -274,34 +274,34 @@
           "coordinates": [
             [
               [
-                -118.575,
-                34.075
+                -118.53999999999999,
+                34.06
               ],
               [
-                -118.5125,
-                34.075
+                -118.51,
+                34.06
               ],
               [
-                -118.5125,
-                34.1125
+                -118.51,
+                34.085
               ],
               [
-                -118.575,
-                34.1125
+                -118.53999999999999,
+                34.085
               ],
               [
-                -118.575,
-                34.075
+                -118.53999999999999,
+                34.06
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0006",
-          "valid_fraction": 0.0537109375,
-          "hazard_fraction": 0.7181818181818181,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.900146484375,
+          "hazard_fraction": 0.983726606997559,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -313,33 +313,33 @@
           "coordinates": [
             [
               [
-                -118.5125,
-                34.075
+                -118.51,
+                34.06
               ],
               [
-                -118.45,
-                34.075
+                -118.48,
+                34.06
               ],
               [
-                -118.45,
-                34.1125
+                -118.48,
+                34.085
               ],
               [
-                -118.5125,
-                34.1125
+                -118.51,
+                34.085
               ],
               [
-                -118.5125,
-                34.075
+                -118.51,
+                34.06
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0007",
-          "valid_fraction": 0.021240234375,
-          "hazard_fraction": 0.41379310344827586,
-          "cloud_masked": true,
+          "valid_fraction": 0.9765625,
+          "hazard_fraction": 0.09475,
+          "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -352,34 +352,34 @@
           "coordinates": [
             [
               [
-                -118.7,
-                34.0375
+                -118.6,
+                34.035
               ],
               [
-                -118.6375,
-                34.0375
+                -118.57,
+                34.035
               ],
               [
-                -118.6375,
-                34.075
+                -118.57,
+                34.06
               ],
               [
-                -118.7,
-                34.075
+                -118.6,
+                34.06
               ],
               [
-                -118.7,
-                34.0375
+                -118.6,
+                34.035
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0008",
-          "valid_fraction": 0.0,
-          "hazard_fraction": 0.0,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.941162109375,
+          "hazard_fraction": 0.9081712062256809,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -391,34 +391,34 @@
           "coordinates": [
             [
               [
-                -118.6375,
-                34.0375
+                -118.57,
+                34.035
               ],
               [
-                -118.575,
-                34.0375
+                -118.53999999999999,
+                34.035
               ],
               [
-                -118.575,
-                34.075
+                -118.53999999999999,
+                34.06
               ],
               [
-                -118.6375,
-                34.075
+                -118.57,
+                34.06
               ],
               [
-                -118.6375,
-                34.0375
+                -118.57,
+                34.035
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0009",
-          "valid_fraction": 0.072509765625,
-          "hazard_fraction": 0.9831649831649831,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.987060546875,
+          "hazard_fraction": 0.7858026218154835,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -430,34 +430,34 @@
           "coordinates": [
             [
               [
-                -118.575,
-                34.0375
+                -118.53999999999999,
+                34.035
               ],
               [
-                -118.5125,
-                34.0375
+                -118.51,
+                34.035
               ],
               [
-                -118.5125,
-                34.075
+                -118.51,
+                34.06
               ],
               [
-                -118.575,
-                34.075
+                -118.53999999999999,
+                34.06
               ],
               [
-                -118.575,
-                34.0375
+                -118.53999999999999,
+                34.035
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0010",
-          "valid_fraction": 0.255615234375,
-          "hazard_fraction": 0.936007640878701,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.9921875,
+          "hazard_fraction": 0.8100393700787402,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -469,33 +469,33 @@
           "coordinates": [
             [
               [
-                -118.5125,
-                34.0375
+                -118.51,
+                34.035
               ],
               [
-                -118.45,
-                34.0375
+                -118.48,
+                34.035
               ],
               [
-                -118.45,
-                34.075
+                -118.48,
+                34.06
               ],
               [
-                -118.5125,
-                34.075
+                -118.51,
+                34.06
               ],
               [
-                -118.5125,
-                34.0375
+                -118.51,
+                34.035
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0011",
-          "valid_fraction": 0.0419921875,
-          "hazard_fraction": 0.06395348837209303,
-          "cloud_masked": true,
+          "valid_fraction": 1.0,
+          "hazard_fraction": 0.068603515625,
+          "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
@@ -508,34 +508,34 @@
           "coordinates": [
             [
               [
-                -118.7,
-                34.0
+                -118.6,
+                34.01
               ],
               [
-                -118.6375,
-                34.0
+                -118.57,
+                34.01
               ],
               [
-                -118.6375,
-                34.0375
+                -118.57,
+                34.035
               ],
               [
-                -118.7,
-                34.0375
+                -118.6,
+                34.035
               ],
               [
-                -118.7,
-                34.0
+                -118.6,
+                34.01
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0012",
-          "valid_fraction": 0.26708984375,
-          "hazard_fraction": 1.0,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 1.0,
+          "hazard_fraction": 0.884033203125,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -547,34 +547,34 @@
           "coordinates": [
             [
               [
-                -118.6375,
-                34.0
+                -118.57,
+                34.01
               ],
               [
-                -118.575,
-                34.0
+                -118.53999999999999,
+                34.01
               ],
               [
-                -118.575,
-                34.0375
+                -118.53999999999999,
+                34.035
               ],
               [
-                -118.6375,
-                34.0375
+                -118.57,
+                34.035
               ],
               [
-                -118.6375,
-                34.0
+                -118.57,
+                34.01
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0013",
-          "valid_fraction": 0.06982421875,
-          "hazard_fraction": 1.0,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.99951171875,
+          "hazard_fraction": 0.7496336101612115,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -586,34 +586,34 @@
           "coordinates": [
             [
               [
-                -118.575,
-                34.0
+                -118.53999999999999,
+                34.01
               ],
               [
-                -118.5125,
-                34.0
+                -118.51,
+                34.01
               ],
               [
-                -118.5125,
-                34.0375
+                -118.51,
+                34.035
               ],
               [
-                -118.575,
-                34.0375
+                -118.53999999999999,
+                34.035
               ],
               [
-                -118.575,
-                34.0
+                -118.53999999999999,
+                34.01
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0014",
-          "valid_fraction": 0.31787109375,
-          "hazard_fraction": 0.7511520737327189,
-          "cloud_masked": true,
-          "affected": false,
+          "valid_fraction": 0.998779296875,
+          "hazard_fraction": 0.3937912490833537,
+          "cloud_masked": false,
+          "affected": true,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -625,33 +625,33 @@
           "coordinates": [
             [
               [
-                -118.5125,
-                34.0
+                -118.51,
+                34.01
               ],
               [
-                -118.45,
-                34.0
+                -118.48,
+                34.01
               ],
               [
-                -118.45,
-                34.0375
+                -118.48,
+                34.035
               ],
               [
-                -118.5125,
-                34.0375
+                -118.51,
+                34.035
               ],
               [
-                -118.5125,
-                34.0
+                -118.51,
+                34.01
               ]
             ]
           ]
         },
         "properties": {
           "tile_id": "palisades_wildfire_2025_0015",
-          "valid_fraction": 0.0908203125,
-          "hazard_fraction": 0.4731182795698925,
-          "cloud_masked": true,
+          "valid_fraction": 0.997314453125,
+          "hazard_fraction": 0.003916768665850673,
+          "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
