@@ -32,22 +32,24 @@ SCENE_IDS: dict[str, list[str]] = {
 }
 
 STAC_FALLBACK_QUERIES: dict[str, tuple[list[float], str]] = {
-    "thessaly_flood_2023": ([21.8, 39.2, 22.7, 39.8], "2023-09-01/2023-10-15"),
-    "palisades_wildfire_2025": ([-118.7, 34.0, -118.45, 34.15], "2024-12-10/2025-01-20"),
+    "thessaly_flood_2023": ([22.74, 39.40, 22.88, 39.51], "2023-08-31/2023-09-10"),
+    "palisades_wildfire_2025": ([-118.60, 34.01, -118.48, 34.11], "2025-01-02/2025-01-12"),
 }
+
 
 PRESET_META: dict[str, dict[str, object]] = {
     "thessaly_flood_2023": {
         "hazard": "flood",
         "crs": "EPSG:32634",
-        "bbox": [21.8, 39.2, 22.7, 39.8],
+        "bbox": [22.74, 39.40, 22.88, 39.51],
     },
     "palisades_wildfire_2025": {
         "hazard": "wildfire",
         "crs": "EPSG:32611",
-        "bbox": [-118.7, 34.0, -118.45, 34.15],
+        "bbox": [-118.60, 34.01, -118.48, 34.11],
     },
 }
+
 
 def _default_seed_for_preset(preset_id: str) -> int:
     digest = hashlib.sha256(preset_id.encode("utf-8")).hexdigest()
