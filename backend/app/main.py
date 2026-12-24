@@ -88,7 +88,7 @@ class ChatTurn(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=1000)
+    message: str = Field(min_length=1, max_length=1000, pattern=r"\S")
     preset_id: str
     model: str = "int8"
     history: list[ChatTurn] = Field(default=[], max_length=50)
