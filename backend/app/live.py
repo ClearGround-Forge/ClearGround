@@ -19,12 +19,16 @@ def cache_dir(preset_id):
     return base / preset_id
 
 
-def models_ready():
+def _model_ready(model):
     try:
         from ml.inference import resolve_model_path
-        return {m: resolve_model_path(m).is_file() for m in ("fp32", "int8")}
+        return resolve_model_path(model).is_file()
     except Exception:
-        return {"fp32": False, "int8": False}
+        return False
+
+
+def models_ready():
+    return {m: _model_ready(m) for m in ("fp32", "int8")}
 
 
 def _scene_dt(scene_id, fallback):
