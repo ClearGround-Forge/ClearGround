@@ -26,11 +26,17 @@ const hash = (i, j) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
 const smooth = (t) => t * t * (3 - 2 * t);
-function noise(x, y, period) {            // value noise that wraps vertically
-  const i = Math.floor(x), j = Math.floor(y), fx = smooth(x - i), fy = smooth(y - j);
-  const j0 = j % period, j1 = (j + 1) % period;
-  const a = hash(i, j0), b = hash(i + 1, j0), c = hash(i, j1), d = hash(i + 1, j1);
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+// Value noise that wraps vertically. The lattice is worked out once, because every pixel reads it.
+function makeNoise(scale, width) {
+  const period = TILE / scale, cols = Math.floor(width / scale) + 2;
+  const lattice = Float64Array.from({ length: cols * period }, (_, k) => hash(k % cols, Math.floor(k / cols)));
+  const ease = Float64Array.from({ length: scale }, (_, k) => smooth(k / scale));
+  return (x, y) => {
+    const i = Math.floor(x / scale), j = Math.floor(y / scale), fx = ease[x % scale], fy = ease[y % scale];
+    const top = j * cols + i, under = ((j + 1) % period) * cols + i;
+    const a = lattice[top], b = lattice[top + 1], c = lattice[under], d = lattice[under + 1];
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
 }
 const step = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return smooth(t); };
 
@@ -46,10 +52,12 @@ function paintTile(iw, W, cos) {
     hw: Math.max(s.w * W, s.w > 0.03 ? 34 : 7),
     a: s.a,
   }));
+  const [n160, n120, n40, n10] = [160, 120, 40, 10].map((scale) => makeNoise(scale, iw));
+  // The wobble moves an edge by at most 0.14 of a half-width, so columns past that are always empty
+  const columns = Array.from({ length: iw }, (_, x) => x).filter((x) => bands.some((b) => Math.abs(x - b.c) < b.hw * 1.24));
   for (let y = 0; y < TILE; y++) {
-    for (let x = 0; x < iw; x++) {
-      const wob = (noise(x / 160, y / 160, TILE / 160) - 0.5) * 0.22
-                + (noise(x / 10, y / 10, TILE / 10) - 0.5) * 0.28;
+    for (const x of columns) {
+      const wob = (n160(x, y) - 0.5) * 0.22 + (n10(x, y) - 0.5) * 0.28;
       let p = 0;
       for (const b of bands) {
         const v = b.a * (1 - step(0.45, 1.1, Math.abs(x - b.c) / b.hw + wob * 0.55));
@@ -57,7 +65,7 @@ function paintTile(iw, W, cos) {
       }
       if (p <= 0.004) continue;
       // flooded patches: calm water sends the radar nothing back, so the grain goes quiet
-      const wet = noise(x / 120, y / 120, TILE / 120) * 0.75 + noise(x / 40, y / 40, TILE / 40) * 0.25;
+      const wet = n120(x, y) * 0.75 + n40(x, y) * 0.25;
       const edge = wet - FLOOD + (rand() - 0.5) * 0.03;
       if (edge > 0.025) {                                   // open water: faint, nearly empty
         if (rand() < p * 0.04) px[y * iw + x] = (((30 + rand() * 40) & 255) << 24) | 0xffffff;
@@ -112,7 +120,8 @@ export function mountSwaths({ box, layer, canvas, scene, copy, onReady }) {
   let t;
   const onResize = () => { clearTimeout(t); t = setTimeout(draw, 150); };
   addEventListener("resize", onResize);
-  document.fonts?.ready.then(draw);
-  draw();
+  // The headline's font decides how tall the page is, so wait for it instead of painting twice
+  const font = document.fonts?.load('300 1em "Lexend Variable"') ?? Promise.resolve();
+  font.then(draw, draw);
   return () => { alive = false; clearTimeout(t); removeEventListener("resize", onResize); };
 }

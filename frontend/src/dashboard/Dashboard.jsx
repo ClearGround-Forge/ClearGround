@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, preconnect } from "react-dom";
 import { Logo } from "../components/Logo";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { cx } from "../theme";
@@ -14,7 +14,14 @@ import Settings from "./Settings";
 import { useAnalysis } from "./useAnalysis";
 
 // The map library is large, so it only loads with the page that needs it
-const MapPage = lazy(() => import("./MapPage"));
+const loadMap = () => {
+  preconnect("https://tiles.openfreemap.org", { crossOrigin: "anonymous" });
+  return import("./MapPage");
+};
+const MapPage = lazy(loadMap);
+// Start on it early: at once when the page opens on the map, or when someone reaches for the link
+const warmMap = () => { loadMap().catch(() => {}); };
+if (location.hash === "#map") warmMap();
 
 const PAGES = [
   ["#overview", "Overview", icons.overview],
@@ -189,6 +196,8 @@ export default function Dashboard() {
                 <a
                   ref={(el) => { navItems.current[href] = el; }}
                   href={href}
+                  onPointerEnter={href === "#map" ? warmMap : undefined}
+                  onFocus={href === "#map" ? warmMap : undefined}
                   title={rail ? label : undefined}
                   aria-current={current === href ? "page" : undefined}
                   className={cx(ITEM, "hover:bg-fg/4 hover:text-fg", current === href ? "text-fg" : "text-muted")}

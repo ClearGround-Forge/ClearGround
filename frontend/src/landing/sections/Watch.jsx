@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
 import { FLOOD_PASS, MONTH_STARTS, mountRiverYear, PASSES, YEAR } from "../lib/riverYear";
-import { cx, onView, prefersReducedMotion } from "../../theme";
+import { cx, onNear, onView, prefersReducedMotion } from "../../theme";
 
 const LABEL_W = 210;   // room the reading needs beside its line
 
@@ -15,13 +15,13 @@ export default function Watch() {
   const k = hover ?? picked;
   const pass = YEAR[k], x = ((k + 0.5) / PASSES) * width;
 
-  useEffect(() => {
+  useEffect(() => onNear(canvas.current, () => {
     year.current = mountRiverYear(canvas.current, { still, onPass: setHover });
     const stopView = onView(canvas.current, () => { setPlaying(true); year.current.play(); }, 0.5);
     const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
     ro.observe(strip.current);
-    return () => { stopView(); ro.disconnect(); year.current.destroy(); };
-  }, [still]);
+    return () => { stopView(); ro.disconnect(); year.current.destroy(); year.current = null; };
+  }), [still]);
 
   const passAt = (e) => {
     const r = strip.current.getBoundingClientRect();
@@ -31,12 +31,12 @@ export default function Watch() {
     const to = passAt(e);
     if (e.pointerType === "mouse" && !e.buttons) setHover(to);
     else { setHover(null); setPicked(to); }
-    year.current.read(to);
+    year.current?.read(to);
   };
   const leave = (e) => {
     if (e.pointerType !== "mouse" || hover === null) return;
     setHover(null);
-    year.current.read(picked);
+    year.current?.read(picked);
   };
 
   return (
@@ -68,7 +68,7 @@ export default function Watch() {
           min={0}
           max={PASSES - 1}
           value={picked}
-          onChange={(e) => { const to = Number(e.target.value); setHover(null); setPicked(to); year.current.read(to); }}
+          onChange={(e) => { const to = Number(e.target.value); setHover(null); setPicked(to); year.current?.read(to); }}
           aria-label="Satellite pass over an example river valley"
           aria-valuetext={`${YEAR[picked].date}. ${YEAR[picked].says}`}
           className="pointer-events-none absolute inset-0 size-full opacity-0"

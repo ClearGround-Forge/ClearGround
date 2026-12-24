@@ -42,6 +42,7 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
   let hovered = null, picked = null;
   let theme = initialTheme, groundLoaded = false;
   let props = { layers: {}, focus: null };
+  let scanning = false;   // whether the scan line is on the map
   const now = {};   // how visible each land type is, 0-1
 
   const map = new Ground({
@@ -65,7 +66,7 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
     const tiles = result?.geojson.features ?? [];
     put("tiles", tiles);
     put("hits", tiles.filter((f) => f.properties.status === "affected").map(square));
-    if (!result) put("scan", []);
+    if (!result) { put("scan", []); scanning = false; }
   }
 
   function draw(t) {
@@ -85,9 +86,11 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
     const shown = Object.entries(now).filter(([g]) => g !== CLOUD).flat();
     map.setPaintProperty("hits", "fill-opacity", ["*", ["get", "solid"], shown.length ? ["match", ["get", "group"], ...shown, 1] : 1, arrived]);
     map.setPaintProperty("clouds", "fill-opacity", ["*", now[CLOUD] ?? 1, arrived]);
-    if (result) {
+    const sweeping = sweep > 0 && sweep < 1;
+    if (sweeping || scanning) {              // once it has been cleared, leave the map's worker alone
       const [w, s, e, n] = area, y = n - (n - s) * sweep;
-      put("scan", sweep > 0 && sweep < 1 ? [feature("LineString", [[w, y], [e, y]])] : []);
+      put("scan", sweeping ? [feature("LineString", [[w, y], [e, y]])] : []);
+      scanning = sweeping;
     }
     if (busy) wake(); else last = 0;
   }

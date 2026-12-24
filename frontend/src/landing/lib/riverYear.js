@@ -47,11 +47,13 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const dayOf = (k) => new Date(Date.UTC(2025, 0, FIRST_DAY + k * 5));
 export const MONTH_STARTS = MONTHS.map((name, m) => [name, (Date.UTC(2025, m, 1) - Date.UTC(2025, 0, 1)) / 864e5 / 365]);
 
+const LEVELS = Array.from({ length: PASSES }, (_, k) => level(k));
+const SLICE = Array.from({ length: 400 }, (_, r) => { const u = (r + 0.5) / 400; return [u, height(u, 0.5)]; });
+
 export const YEAR = Array.from({ length: PASSES }, (_, k) => {
   let homes = 0, fields = 0;
-  for (let r = 0; r < 400; r++) {
-    const u = (r + 0.5) / 400;
-    if (height(u, 0.5) >= level(k)) continue;
+  for (const [u, high] of SLICE) {
+    if (high >= LEVELS[k]) continue;
     if (within(u, HOMES)) homes++;
     else if (Math.abs(u - RIVER) > 0.075) fields++;
   }
@@ -70,12 +72,12 @@ const lightGrey = (v) => {
   return [tone, tone, tone];
 };
 
-function cell(k, u, row, s, sub, grey) {
+function cell(k, u, row, s, sub, high, grey) {   // high: height(u, s), the same on every pass
   const speck = hash(row, sub, 3);                       // the same in every stripe: it is the same ground
   if (CLOUDY.has(k)) return grey(0.17 + 0.2 * noise(u * 9 + k * 7, s * 1.5, 4) + 0.12 * noise(u * 34 + k * 7, s * 3, 10) + 0.02 * hash(row, k * 9 + sub, 5));
 
   const home = within(u, HOMES), roof = home && speck < 0.6;
-  if (height(u, s) < level(k)) {
+  if (high < LEVELS[k]) {
     if (roof) return ROOF;
     const river = Math.abs(u - RIVER) < NORMAL + 0.006;  // the river itself is always there, so it stays quiet
     const f = (river ? 0.62 : 0.84) + 0.16 * speck;
@@ -113,10 +115,15 @@ export function mountRiverYear(canvas, { still, onPass }) {
     stripes.width = PASSES * subs; stripes.height = rows;
     const sctx = stripes.getContext("2d"), img = sctx.createImageData(stripes.width, rows);
     const tone = getTheme() === "light" ? lightGrey : grey;
+    const px = img.data, wideCells = stripes.width;
     for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < stripes.width; x++) {
-        const k = Math.floor(x / subs), sub = x % subs;
-        img.data.set([...cell(k, (y + 0.5) / rows, y, (sub + 0.5) / subs, sub, tone), 255], (y * stripes.width + x) * 4);
+      const u = (y + 0.5) / rows;
+      for (let sub = 0; sub < subs; sub++) {
+        const s = (sub + 0.5) / subs, high = height(u, s);
+        for (let k = 0; k < PASSES; k++) {
+          const [r, g, b] = cell(k, u, y, s, sub, high, tone), o = (y * wideCells + k * subs + sub) * 4;
+          px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
+        }
       }
     }
     sctx.putImageData(img, 0, 0);

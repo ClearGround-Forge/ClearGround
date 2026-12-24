@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
 import { FLOODED_PCT, mountSquareStack } from "../lib/squareStack";
-import { cx, onView, prefersReducedMotion } from "../../theme";
+import { cx, onNear, onView, prefersReducedMotion } from "../../theme";
 
 // One line for each sheet, top to bottom
 const STEPS = [
@@ -21,12 +21,12 @@ export default function How() {
   const canvas = useRef(null), stack = useRef(null);
   const lit = hover ?? picked;
 
-  useEffect(() => {
+  useEffect(() => onNear(canvas.current, () => {
     stack.current = mountSquareStack(canvas.current, { still, onLayout: setAt });
     const stopView = onView(canvas.current, () => { stack.current.open(); setOpen(true); }, 0.5);
-    return () => { stopView(); stack.current.destroy(); };
-  }, [still]);
-  useEffect(() => { stack.current.focus(lit); }, [lit]);
+    return () => { stopView(); stack.current.destroy(); stack.current = null; };
+  }), [still]);
+  useEffect(() => { stack.current?.focus(lit); }, [lit]);
 
   return (
     <Section id="how" title="One square, from orbit to answer.">

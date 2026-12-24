@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cx, prefersReducedMotion } from "../theme";
 import { chat, SLOW_SERVER } from "./api";
 import { TIP, groundFor, mountGround } from "./drawGround";
@@ -27,7 +27,7 @@ const MINE = "w-fit max-w-[85%] rounded-2xl rounded-br-[3px] border px-3.5 py-2 
 function Reply({ text, result, provider, slow, play = false }) {
   const canvas = useRef(null), ground = useRef(null);
   const live = useRef(play || !text);         // an answer that was already here doesn't perform again
-  const about = text && groundFor(text, result), bare = text && !about;
+  const about = useMemo(() => text && groundFor(text, result), [text, result]), bare = text && !about;
 
   useEffect(() => {
     if (bare) return;

@@ -6,9 +6,10 @@
   <title>ClearGround Docs</title>
   <meta name="description" content="Notes on using ClearGround: running an analysis, reading the flood and wildfire maps, and calling the API." />
   <meta name="theme-color" content="#000000" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet" />
+  <script>
+    // Before the first paint, so a saved light theme never flashes dark. src/appearance.js takes over from here.
+    try { document.documentElement.dataset.theme = localStorage.getItem("cg:theme") === "light" ? "light" : "dark"; } catch {}
+  </script>
 </head>
 <body class="docs-page font-sans antialiased">
   <div id="root"></div>
