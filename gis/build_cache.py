@@ -195,7 +195,7 @@ def _fetch_hazard_fractions_from_stac(
     hazard: str,
     bbox: list[float],
     n_tiles: int,
-) -> tuple[list[tuple[float, float]], str, tuple[str | None, str]] | None:
+) -> tuple[list[tuple[float, float]], str, tuple[str, str]] | None:
     """Per-tile (valid, hazard) fractions, their source, and the (before, after) scene ids they were read from."""
     if preset_id not in STAC_FALLBACK_QUERIES:
         return None
@@ -208,58 +208,47 @@ def _fetch_hazard_fractions_from_stac(
         items = list(client.search(collections=[COLLECTION_ID], bbox=fb_bbox, datetime=fb_dt).items())
         if not items:
             return None
-        def _rank_item(it: object) -> tuple[int, float, str]:
-            props = getattr(it, "properties", None) or {}
-            dt_str = str(getattr(it, "datetime", None) or props.get("datetime") or "")
-            clouds = float(props.get("eo:cloud_cover", 999.0))
-            if preset_id == "thessaly_flood_2023":
-                # Priorizar ventana del pico de inundación (2023-09-10..2023-09-20) antes que drenaje tardío.
-                in_peak = 0 if ("2023-09-10" <= dt_str[:10] <= "2023-09-20" and clouds < 50.0) else 1
-                return (in_peak, clouds, dt_str)
-            return (0, clouds, dt_str)
-
-        items.sort(key=_rank_item)
-        post_item = items[0]
+        scene_pair = SCENE_IDS.get(preset_id, [])
+        by_id = {getattr(it, "id", ""): it for it in items}
+        if len(scene_pair) >= 2 and scene_pair[0] in by_id and scene_pair[1] in by_id:
+            pre_item = by_id[scene_pair[0]]
+            post_item = by_id[scene_pair[1]]
+        else:
+            chrono = sorted(
+                items,
+                key=lambda it: str(getattr(it, "datetime", None) or (getattr(it, "properties", None) or {}).get("datetime") or ""),
+            )
+            if len(chrono) < 2:
+                return None
+            pre_item = chrono[0]
+            post_item = chrono[-1]
+        if getattr(pre_item, "id", None) == getattr(post_item, "id", None):
+            return None
         tile_boxes = _tile_bboxes(bbox, n_tiles)
 
-        scl_href = post_item.assets["scl"].href
         metrics: list[tuple[float, float]] = []
 
         if hazard == "flood":
-            green_href = post_item.assets["green"].href
-            swir16_href = post_item.assets["swir16"].href
+            def _water(item: object, tb: list[float]) -> tuple[np.ndarray, np.ndarray]:
+                valid = build_valid_mask(_read_window(item.assets["scl"].href, tb, Resampling.nearest))
+                green = _harmonize_s2_l2a(_read_window(item.assets["green"].href, tb, Resampling.bilinear))
+                swir16 = _harmonize_s2_l2a(_read_window(item.assets["swir16"].href, tb, Resampling.bilinear))
+                return compute_mndwi(green, swir16) > 0.0, valid
+
             for tb in tile_boxes:
-                scl = _read_window(scl_href, tb, Resampling.nearest)
-                valid_mask = build_valid_mask(scl)
+                water_pre, valid_pre = _water(pre_item, tb)
+                water_post, valid_post = _water(post_item, tb)
+                valid_mask = valid_pre & valid_post
                 valid_frac = float(valid_mask.mean())
                 if valid_frac <= 0.0:
                     metrics.append((0.0, 0.0))
                     continue
-                green = _harmonize_s2_l2a(_read_window(green_href, tb, Resampling.bilinear))
-                swir16 = _harmonize_s2_l2a(_read_window(swir16_href, tb, Resampling.bilinear))
-                mndwi = compute_mndwi(green, swir16)
-                water_valid = np.isfinite(mndwi) & (mndwi > 0.0) & valid_mask
-                hazard_frac = float(water_valid.sum()) / float(valid_mask.sum())
-                metrics.append((valid_frac, hazard_frac))
-            return metrics, "stac_spectral_mndwi", (None, post_item.id)  # water is read from the after scene alone
+                # Lakes and rivers that were there before the event are not flood
+                new_water = water_post & ~water_pre & valid_mask
+                metrics.append((valid_frac, float(new_water.sum()) / float(valid_mask.sum())))
+            return metrics, "stac_spectral_mndwi", (pre_item.id, post_item.id)
 
         if hazard == "wildfire":
-            scene_pair = SCENE_IDS.get(preset_id, [])
-            by_id = {getattr(it, "id", ""): it for it in items}
-            if len(scene_pair) >= 2 and scene_pair[0] in by_id and scene_pair[1] in by_id:
-                pre_item = by_id[scene_pair[0]]
-                post_item = by_id[scene_pair[1]]
-            else:
-                chrono = sorted(
-                    items,
-                    key=lambda it: str(getattr(it, "datetime", None) or (getattr(it, "properties", None) or {}).get("datetime") or ""),
-                )
-                if len(chrono) < 2:
-                    return None
-                pre_item = chrono[0]
-                post_item = chrono[-1]
-            if getattr(pre_item, "id", None) == getattr(post_item, "id", None):
-                return None
             scl_pre_href = pre_item.assets["scl"].href
             scl_post_href = post_item.assets["scl"].href
             nir_pre = pre_item.assets["nir"].href
@@ -336,11 +325,6 @@ def build_cache(
         fetched_metrics = _fetch_hazard_fractions_from_stac(preset_id, hazard, bbox, n_tiles)
         if fetched_metrics is not None:
             spectral_metrics, hazard_source, (before_id, after_id) = fetched_metrics
-    # Cite the scenes that were actually read. A flood is measured from the after scene alone, so the
-    # tile photo stands in as its "before".
-    if hazard == "flood" and tile_source.startswith("stac_cog:"):
-        tile_scene = tile_source.removeprefix("stac_cog:")
-        before_id = tile_scene if tile_scene != after_id else None
 
     for i, t_bbox in enumerate(tile_boxes):
         if spectral_metrics is not None:
