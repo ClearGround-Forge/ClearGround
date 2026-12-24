@@ -45,7 +45,10 @@ def predict(preset, model):
     features_in = gis["geojson"]["features"]
 
     t0 = time.perf_counter()
-    result = classify_tiles(tiles, model=model)
+    # tiles under cloud are never classified, so they don't count towards the timing either
+    clear = [i for i, f in enumerate(features_in) if float(f["properties"].get("valid_fraction", 1.0)) >= 0.5]
+    result = classify_tiles(tiles[clear], model=model)
+    classified = dict(zip(clear, zip(result.labels, result.confidences)))
     ml_ms = result.total_ms
 
     features = []
@@ -60,14 +63,14 @@ def predict(preset, model):
             status = "affected"
         else:
             status = "clear"
-        cover = result.labels[i]
-        conf = round(float(result.confidences[i]), 3)
         if status == "cloud_masked":
             props = {"status": status, "hazard_fraction": 0.0, "affected_km2": 0.0,
                      "cloud_fraction": cloud, "valid_fraction": valid,
                      "land_cover": None, "land_cover_conf": None,
                      "uncertain": False, "priority": None}
         else:
+            cover, conf = classified[i]
+            conf = round(float(conf), 3)
             props = {"status": status, "hazard_fraction": hazard,
                      "affected_km2": round(hazard * valid * mock.TILE_AREA, 4) if status == "affected" else 0.0,
                      "cloud_fraction": cloud, "valid_fraction": valid,
