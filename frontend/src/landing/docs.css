@@ -1,3 +1,5 @@
+@import "@fontsource-variable/inter/opsz.css";
+
 /* The docs as a notes app: a window on an evening sky, the list on the left, one note on the right */
 .docs-page {
   --ink: #1f1f1f;
@@ -11,7 +13,7 @@
   --list-ink: 0 0 0;
   --sky: linear-gradient(in oklab, #6fa8dc, #8fb4dd 16%, #aebdd8 32%, #c9c8ce 48%, #dcd3bd 66%, #dfd6ae 78%, #b9cbbd 90%, #8dbac6);
   --window: linear-gradient(165deg, #f3f4f4 0%, #f6f6f3 45%, #dfe7f6 100%);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   background: #7eacd8;
   color: var(--ink);
   font-family: var(--font-sans);

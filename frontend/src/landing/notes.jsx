@@ -106,8 +106,8 @@ function Scene({ event, start = "after" }) {
   return (
     <figure className="note-scene" data-event={event} data-view={view}>
       <div className="note-photo" style={{ aspectRatio: `${cols} / ${rows}` }} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)}>
-        <img src={src("after")} alt={`${place} from orbit, ${after}`} />
-        <img src={src("before")} alt={`${place} from orbit, ${before}`} aria-hidden={view !== "before"} />
+        <img src={src("after")} decoding="async" fetchPriority={start === "before" ? "low" : undefined} alt={`${place} from orbit, ${after}`} />
+        <img src={src("before")} decoding="async" fetchPriority={start === "before" ? undefined : "low"} alt={`${place} from orbit, ${before}`} aria-hidden={view !== "before"} />
         <div className="note-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
           {tiles.map((share, k) => (
             <i key={k} data-state={share < 0 ? "cloud" : share >= 10 ? "hit" : undefined} data-at={k === at || undefined} style={share >= 10 ? { "--share": `${30 + share * 0.4}%` } : undefined} />

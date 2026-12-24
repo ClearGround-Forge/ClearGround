@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Section } from "./Section";
 import { Ghost } from "../../components/Buttons";
 import { COLS, FLOODED, ROWS, SQUARES } from "../lib/wordMap";
@@ -44,6 +44,26 @@ function Command({ head, rest, ran }) {
     </li>
   );
 }
+
+// One line of the map. `lit` is the column under the pointer, if it's in this row. Memoised, so
+// moving the pointer or printing a row leaves the other few hundred squares alone.
+const MapRow = memo(function MapRow({ r, printed, lit }) {
+  return ROWS[r].map(({ word, color }, c) => (
+    <span
+      key={c}
+      data-at={`${r},${c}`}
+      style={color ? { color: `color-mix(in srgb, ${color} var(--map-label-saturation), var(--color-fg))` } : undefined}
+      className={cx(
+        "cursor-default xl:pl-1.5 max-xl:grid max-xl:aspect-square max-xl:place-items-center",
+        !printed && "invisible",
+        lit === c && "bg-fg !text-bg",
+      )}
+    >
+      <span className="pointer-events-none xl:hidden">{word === "cloud" ? "?" : word[0]}</span>
+      <span className="pointer-events-none max-xl:hidden">{word}</span>
+    </span>
+  ));
+});
 
 export default function Docs() {
   const [still] = useState(prefersReducedMotion);
@@ -97,21 +117,7 @@ export default function Docs() {
         className="mt-16 grid xl:-ml-1.5 text-[clamp(10px,1.05vw,13px)] leading-[26px] text-map-label max-xl:max-w-[560px] max-xl:text-[clamp(11px,3.2vw,16px)] max-xl:leading-none max-lg:mt-14"
         style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
       >
-        {ROWS.map((row, r) => row.map(({ word, color }, c) => (
-          <span
-            key={`${r},${c}`}
-            data-at={`${r},${c}`}
-            style={color ? { color: `color-mix(in srgb, ${color} var(--map-label-saturation), var(--color-fg))` } : undefined}
-            className={cx(
-              "cursor-default xl:pl-1.5 max-xl:grid max-xl:aspect-square max-xl:place-items-center",
-              r >= printed && "invisible",
-              at && at[0] === r && at[1] === c && "bg-fg !text-bg",
-            )}
-          >
-            <span className="pointer-events-none xl:hidden">{word === "cloud" ? "?" : word[0]}</span>
-            <span className="pointer-events-none max-xl:hidden">{word}</span>
-          </span>
-        )))}
+        {ROWS.map((_, r) => <MapRow key={r} r={r} printed={r < printed} lit={at?.[0] === r ? at[1] : null} />)}
       </div>
 
       <div className="mt-10 flex items-start justify-between gap-x-10 gap-y-7 max-md:flex-col">

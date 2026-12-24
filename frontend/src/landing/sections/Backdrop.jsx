@@ -14,7 +14,8 @@ export default function Backdrop({ copyRef, sceneRef }) {
   }), [copyRef, sceneRef]);
 
   return (
-    <div ref={box} aria-hidden="true" className="backdrop-mask pointer-events-none absolute inset-x-0 top-0 z-0 h-screen overflow-hidden">
+    // content-visibility rests the endless animations once the hero has scrolled away
+    <div ref={box} aria-hidden="true" className="[content-visibility:auto] backdrop-mask pointer-events-none absolute inset-x-0 top-0 z-0 h-screen overflow-hidden">
       {/* rotated to Sentinel-2's descending ground track */}
       <div
         ref={layer}

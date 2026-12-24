@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/lexend";
 
 @theme {
   /* The site's own breakpoints. max-lg: means "860px and below", like the old CSS. */
@@ -25,7 +26,7 @@
   --color-crops: #d8cc63;
   --color-forest: #5dbf8b;
 
-  --font-sans: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);

@@ -19,4 +19,16 @@ export function onView(el, fn, threshold = 0.35) {
   return () => io.disconnect();
 }
 
+// Run fn once, when el is within a screen of the view: time to draw something before it is seen.
+// fn may return a cleanup.
+export function onNear(el, fn) {
+  if (!("IntersectionObserver" in window)) return fn() ?? (() => {});
+  let clean;
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { io.disconnect(); clean = fn(); }
+  }, { rootMargin: "100% 0px" });
+  io.observe(el);
+  return () => { io.disconnect(); clean?.(); };
+}
+
 export const cx = (...c) => c.filter(Boolean).join(" ");
