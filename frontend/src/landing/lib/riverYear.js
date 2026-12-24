@@ -3,6 +3,7 @@
    picture as a thread and a flood is the place where it bursts open.
    The valley is invented; what each stripe says is read back from what is drawn. */
 import { COLORS } from "../../theme";
+import { getTheme, subscribeToTheme } from "../../appearance";
 
 export const PASSES = 73;                 // 365 days, one pass every 5
 const FIRST_DAY = 4;                      // 4 January
@@ -64,8 +65,12 @@ export const FLOOD_PASS = PEAK;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const WATER = rgb(COLORS.water), ROOF = rgb(COLORS.homes);
 const grey = (v) => [v * 255, v * 255, v * 255];
+const lightGrey = (v) => {
+  const tone = 142 + v * 112;
+  return [tone, tone, tone];
+};
 
-function cell(k, u, row, s, sub) {
+function cell(k, u, row, s, sub, grey) {
   const speck = hash(row, sub, 3);                       // the same in every stripe: it is the same ground
   if (CLOUDY.has(k)) return grey(0.17 + 0.2 * noise(u * 9 + k * 7, s * 1.5, 4) + 0.12 * noise(u * 34 + k * 7, s * 3, 10) + 0.02 * hash(row, k * 9 + sub, 5));
 
@@ -107,10 +112,11 @@ export function mountRiverYear(canvas, { still, onPass }) {
     rows = Math.round(canvas.clientHeight / (wide / subs));
     stripes.width = PASSES * subs; stripes.height = rows;
     const sctx = stripes.getContext("2d"), img = sctx.createImageData(stripes.width, rows);
+    const tone = getTheme() === "light" ? lightGrey : grey;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < stripes.width; x++) {
         const k = Math.floor(x / subs), sub = x % subs;
-        img.data.set([...cell(k, (y + 0.5) / rows, y, (sub + 0.5) / subs, sub), 255], (y * stripes.width + x) * 4);
+        img.data.set([...cell(k, (y + 0.5) / rows, y, (sub + 0.5) / subs, sub, tone), 255], (y * stripes.width + x) * 4);
       }
     }
     sctx.putImageData(img, 0, 0);
@@ -154,9 +160,10 @@ export function mountRiverYear(canvas, { still, onPass }) {
   lit[at] = 1;
   const ro = new ResizeObserver(paint);
   ro.observe(canvas);
+  const unsubscribe = subscribeToTheme(paint);
   return {
     play() { if (began === null) { began = performance.now(); wake(); } },
     read(k) { held = true; at = k; wake(); },
-    destroy() { ro.disconnect(); cancelAnimationFrame(raf); },
+    destroy() { ro.disconnect(); cancelAnimationFrame(raf); unsubscribe(); },
   };
 }

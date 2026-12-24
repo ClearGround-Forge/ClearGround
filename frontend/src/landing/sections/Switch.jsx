@@ -3,7 +3,7 @@ import { cx } from "../../theme";
 // Picks one of a few views. `options` is [key, label] pairs.
 export function Switch({ label, options, value, onPick }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-none gap-0.5 rounded-[10px] border border-white/16 p-[3px]">
+    <div role="group" aria-label={label} className="inline-flex flex-none gap-0.5 rounded-[10px] border border-fg/16 p-[3px]">
       {options.map(([key, text]) => (
         <button
           key={key}

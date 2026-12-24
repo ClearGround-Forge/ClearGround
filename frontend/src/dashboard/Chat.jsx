@@ -39,8 +39,8 @@ function Reply({ text, result, provider, slow, play = false }) {
   return (
     <div className="mb-7">
       {!bare && <canvas ref={canvas} aria-hidden="true" className="mb-2.5 block" />}
-      <div className="relative w-fit max-w-[92%] min-w-[150px] rounded-2xl bg-[#1b1b1b] px-4 py-3 text-[15px] leading-[1.6] font-light">
-        {!bare && <span aria-hidden="true" className="absolute -top-[5px] size-3 rotate-45 rounded-tl-[3px] bg-[#1b1b1b]" style={{ left: TIP - 6 }} />}
+      <div className="relative w-fit max-w-[92%] min-w-[150px] rounded-2xl bg-panel px-4 py-3 text-[15px] leading-[1.6] font-light">
+        {!bare && <span aria-hidden="true" className="absolute -top-[5px] size-3 rotate-45 rounded-tl-[3px] bg-panel" style={{ left: TIP - 6 }} />}
         {text
           ? <p className={cx("wrap-anywhere whitespace-pre-line", live.current && "animate-rise motion-reduce:animate-none")}><Words text={text} /></p>
           : <p className="text-muted">{slow ? SLOW_SERVER : "Reading the ground…"}</p>}
@@ -154,7 +154,7 @@ export default function Chat({ open, onClose, analysis }) {
                 {state === "failed" && (
                   <p className="-mt-3 mb-7 text-right text-[13px] text-muted">
                     <span role="status">{error}</span>{" "}
-                    <button type="button" onClick={() => ask(turns.at(-1).content)} className="cursor-pointer text-fg underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                    <button type="button" onClick={() => ask(turns.at(-1).content)} className="cursor-pointer text-fg underline decoration-fg/40 underline-offset-4 hover:decoration-fg">
                       Ask again
                     </button>
                   </p>
@@ -163,14 +163,14 @@ export default function Chat({ open, onClose, analysis }) {
                   <ul aria-label="Questions to try" className="flex flex-col items-end gap-2">
                     {ideas.map((q) => (
                       <li key={q} className="contents">
-                        <button type="button" onClick={() => pick(q)} className={cx(MINE, "cursor-pointer border-white/22 text-[#c4c4c4] transition-colors duration-160 hover:border-white/60 hover:text-fg")}>{q}</button>
+                        <button type="button" onClick={() => pick(q)} className={cx(MINE, "cursor-pointer border-fg/22 text-secondary transition-colors duration-160 hover:border-fg/60 hover:text-fg")}>{q}</button>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
             </div>
-            <form onSubmit={submit} className="flex items-center rounded-2xl border border-white/18 pr-1.5 transition-colors duration-160 focus-within:border-white/50">
+            <form onSubmit={submit} className="flex items-center rounded-2xl border border-fg/18 pr-1.5 transition-colors duration-160 focus-within:border-fg/50">
               <input
                 ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000}
                 aria-label="Your question" placeholder="Ask a question" autoComplete="off" enterKeyHint="send"

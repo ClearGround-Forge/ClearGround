@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Logo } from "../components/Logo";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { cx } from "../theme";
 import { icons, layerIcons } from "./icons";
 import { SLOW_SERVER } from "./api";
@@ -123,7 +124,7 @@ export default function Dashboard() {
       aria-controls="chat"
       aria-expanded={chatOpen}
       onClick={() => setAsking(!asking)}
-      className="h-10 cursor-pointer rounded-lg border border-white/18 bg-bg px-4 text-[14px] [transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-white/50 active:scale-97 aria-expanded:border-white/50"
+      className="h-10 cursor-pointer rounded-lg border border-fg/18 bg-bg px-4 text-[14px] [transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-fg/50 active:scale-97 aria-expanded:border-fg/50"
     >
       Ask
     </button>
@@ -190,7 +191,7 @@ export default function Dashboard() {
                   href={href}
                   title={rail ? label : undefined}
                   aria-current={current === href ? "page" : undefined}
-                  className={cx(ITEM, "hover:bg-white/4 hover:text-fg", current === href ? "text-fg" : "text-muted")}
+                  className={cx(ITEM, "hover:bg-fg/4 hover:text-fg", current === href ? "text-fg" : "text-muted")}
                 >
                   {icon}
                   <Label rail={rail}>{label}</Label>
@@ -212,7 +213,7 @@ export default function Dashboard() {
                     aria-pressed={on}
                     title={rail ? label : undefined}
                     onClick={() => toggleLayer(k)}
-                    className={cx(ITEM, "group/layer hover:bg-white/4", on ? "text-[#d6d6d6]" : "text-muted hover:text-fg")}
+                    className={cx(ITEM, "group/layer hover:bg-fg/4", on ? "text-body/90" : "text-muted hover:text-fg")}
                   >
                     <svg
                       viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
@@ -223,7 +224,7 @@ export default function Dashboard() {
                     >
                       {layerIcons[k]}
                     </svg>
-                    <Label rail={rail} className={cx(!on && "line-through decoration-white/25")}>{label}</Label>
+                    <Label rail={rail} className={cx(!on && "line-through decoration-fg/25")}>{label}</Label>
                   </button>
                 </li>
               );
@@ -232,13 +233,18 @@ export default function Dashboard() {
         </section>
 
         <ul className="mt-auto border-t border-hair pt-3">
+          <li className="mb-0.5">
+            <ThemeToggle className={cx(ITEM, "text-muted hover:bg-fg/4 hover:text-fg")}>
+              {(label) => <Label rail={rail}>{label}</Label>}
+            </ThemeToggle>
+          </li>
           <li className="relative">
             {current === SETTINGS && <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-0 h-4 w-0.5 rounded-[2px] bg-fg" />}
             <a
               href={SETTINGS}
               title={rail ? "Settings" : undefined}
               aria-current={current === SETTINGS ? "page" : undefined}
-              className={cx(ITEM, "hover:bg-white/4 hover:text-fg", current === SETTINGS ? "text-fg" : "text-muted")}
+              className={cx(ITEM, "hover:bg-fg/4 hover:text-fg", current === SETTINGS ? "text-fg" : "text-muted")}
             >
               {icons.settings}
               <Label rail={rail}>Settings</Label>
@@ -251,7 +257,7 @@ export default function Dashboard() {
               aria-expanded={!rail}
               title={rail ? toggleLabel : undefined}
               onClick={() => setRail(!rail)}
-              className={cx(ITEM, "text-muted hover:bg-white/4 hover:text-fg")}
+              className={cx(ITEM, "text-muted hover:bg-fg/4 hover:text-fg")}
             >
               <svg
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"

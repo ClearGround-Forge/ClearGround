@@ -59,3 +59,42 @@ export const mapStyle = {
     label("towns", "place", ["match", ["get", "class"], ["city", "town"], true, false], grow(6, 11, 12, 15), "#dcdcdc"),
   ],
 };
+
+const LIGHT_PAINT = {
+  land: { "background-color": "#efefed" },
+  woods: { "fill-color": "#d2d6d1" },
+  water: { "fill-color": "#b1bdc6" },
+  rivers: { "line-color": "#7f929f" },
+  buildings: { "fill-color": "#bfc1bf" },
+  lanes: { "line-color": "rgb(31 35 38 / 0.32)" },
+  streets: { "line-color": "rgb(31 35 38 / 0.56)" },
+  highways: { "line-color": "rgb(31 35 38 / 0.75)" },
+  rail: { "line-color": "rgb(31 35 38 / 0.48)" },
+  outside: { "fill-color": "#fff", "fill-opacity": 0.24 },
+  edge: { "line-color": "#54616b", "line-width": 1.5 },
+  scan: { "line-color": "#222" },
+  mark: { "line-color": "#222" },
+  "street-names": { "text-color": "#555", "text-halo-color": "#fff" },
+  "water-names": { "text-color": "#595959", "text-halo-color": "#fff" },
+  villages: { "text-color": "#484848", "text-halo-color": "#fff" },
+  towns: { "text-color": "#262626", "text-halo-color": "#fff" },
+};
+
+export function initialMapStyle(theme) {
+  if (theme === "dark") return mapStyle;
+  return {
+    ...mapStyle,
+    layers: mapStyle.layers.map((layer) => LIGHT_PAINT[layer.id]
+      ? { ...layer, paint: { ...layer.paint, ...LIGHT_PAINT[layer.id] } }
+      : layer),
+  };
+}
+
+export function applyMapTheme(map, theme) {
+  for (const { id, paint } of mapStyle.layers) {
+    if (!LIGHT_PAINT[id]) continue;
+    for (const [property, value] of Object.entries(LIGHT_PAINT[id])) {
+      map.setPaintProperty(id, property, theme === "light" ? value : paint[property]);
+    }
+  }
+}

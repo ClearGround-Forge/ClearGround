@@ -24,7 +24,7 @@ function Ground({ result, layers, focus }) {
   );
 }
 
-const LINK = "text-muted underline decoration-transparent underline-offset-4 transition-colors duration-160 hover:text-fg hover:decoration-white/40";
+const LINK = "text-muted underline decoration-transparent underline-offset-4 transition-colors duration-160 hover:text-fg hover:decoration-fg/40";
 
 function Event({ event, layers, focus, setFocus, largest, onOpen }) {
   const { preset, word, result, state, running, slow, error } = event;
@@ -34,7 +34,7 @@ function Event({ event, layers, focus, setFocus, largest, onOpen }) {
     <li className="flex min-w-0 flex-col">
       <a href="#overview" onClick={onOpen} className="group flex flex-1 flex-col">
         <Ground result={result} layers={layers} focus={focus} />
-        <h2 className="mt-5 text-[20px] leading-tight font-light tracking-[-0.02em] decoration-white/40 decoration-1 underline-offset-6 group-hover:underline">
+        <h2 className="mt-5 text-[20px] leading-tight font-light tracking-[-0.02em] decoration-fg/40 decoration-1 underline-offset-6 group-hover:underline">
           {preset.name}
         </h2>
       </a>

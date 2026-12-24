@@ -3,6 +3,7 @@ import { Section } from "./Section";
 import { Ghost } from "../../components/Buttons";
 import { COLS, FLOODED, ROWS, SQUARES } from "../lib/wordMap";
 import { cx, onView, prefersReducedMotion } from "../../theme";
+import { DOCS } from "../navigation";
 
 // What you type, said big, then the rest of the line
 const COMMANDS = [
@@ -93,14 +94,14 @@ export default function Docs() {
         aria-label={`The Thessaly flood demo written as words: ${SQUARES} squares, each named by its land type, with the ${FLOODED} flooded ones lit up.`}
         onPointerOver={point}
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
-        className="mt-16 grid xl:-ml-1.5 text-[clamp(10px,1.05vw,13px)] leading-[26px] text-white/32 max-xl:max-w-[560px] max-xl:text-[clamp(11px,3.2vw,16px)] max-xl:leading-none max-lg:mt-14"
+        className="mt-16 grid xl:-ml-1.5 text-[clamp(10px,1.05vw,13px)] leading-[26px] text-map-label max-xl:max-w-[560px] max-xl:text-[clamp(11px,3.2vw,16px)] max-xl:leading-none max-lg:mt-14"
         style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
       >
         {ROWS.map((row, r) => row.map(({ word, color }, c) => (
           <span
             key={`${r},${c}`}
             data-at={`${r},${c}`}
-            style={{ color }}
+            style={color ? { color: `color-mix(in srgb, ${color} var(--map-label-saturation), var(--color-fg))` } : undefined}
             className={cx(
               "cursor-default xl:pl-1.5 max-xl:grid max-xl:aspect-square max-xl:place-items-center",
               r >= printed && "invisible",
@@ -117,9 +118,9 @@ export default function Docs() {
         <p className="max-w-[46ch] text-pretty text-[17px] leading-[1.55] font-light text-muted">
           {at
             ? <span className="text-fg">{ROWS[at[0]][at[1]].says}</span>
-            : <>This is the Thessaly flood demo, one <span className="xl:hidden">letter</span><span className="max-xl:hidden">word</span> for each 640-metre square. The bright ones are flooded.</>}
+            : <>This is the Thessaly flood demo, one <span className="xl:hidden">letter</span><span className="max-xl:hidden">word</span> for each 640-metre square. Color marks flooded tiles.</>}
         </p>
-        <Ghost href={`${import.meta.env.BASE_URL}dashboard.html#map`} className="flex-none">Open the live map</Ghost>
+        <Ghost href={DOCS} className="flex-none">Read the docs</Ghost>
       </div>
     </Section>
   );

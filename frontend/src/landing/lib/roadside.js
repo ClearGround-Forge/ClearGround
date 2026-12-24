@@ -2,6 +2,7 @@
    same square cells as the maps. The scan goes over first and names whatever the flood reached,
    and only then do the trucks leave. They stop at the water's edge. */
 import { COLORS } from "../../theme";
+import { getTheme, subscribeToTheme } from "../../appearance";
 
 const ROWS = 108, ROAD = 74;          // cells from top to bottom, and the row the road runs on
 const DIP = 19, WATER = ROAD + 4;    // how far the road drops into the low ground, and the water's top
@@ -172,6 +173,18 @@ export function mountRoadside(canvas, { still }) {
       const x = Math.floor(edge);
       for (let y = 0; y < ROAD + DIP; y++) add(x, y, y / (ROAD + DIP) * 0.9);
     }
+    if (getTheme() === "light") {
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        if (r === g && g === b) {
+          px[i] = px[i + 1] = px[i + 2] = 255 - r * 0.8;
+        } else {
+          px[i] = r * 0.85 + 38;
+          px[i + 1] = g * 0.85 + 38;
+          px[i + 2] = b * 0.85 + 38;
+        }
+      }
+    }
     ctx.putImageData(img, 0, 0);
     if (!still && t >= 0 && go < 1) wake();
   }
@@ -193,9 +206,10 @@ export function mountRoadside(canvas, { still }) {
   const ro = new ResizeObserver(size);
   ro.observe(canvas.parentElement);
   size();
+  const unsubscribe = subscribeToTheme(wake);
 
   return {
     play() { if (startedAt === Infinity) { startedAt = performance.now(); wake(); } },
-    destroy() { cancelAnimationFrame(frame); ro.disconnect(); },
+    destroy() { cancelAnimationFrame(frame); ro.disconnect(); unsubscribe(); },
   };
 }
