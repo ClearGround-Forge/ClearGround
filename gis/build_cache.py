@@ -19,6 +19,7 @@ TILE_KM2 = (TILE_M * TILE_M) / 1_000_000.0  # 0.4096 km^2
 VALID_FRAC_MIN = 0.50
 HAZARD_FRAC_MIN = 0.10
 CONF_MIN = 0.50
+DNBR_BURN_THRESHOLD = 0.27  # contract: receipts.thresholds.dnbr_gt
 
 SCENE_IDS: dict[str, list[str]] = {
     "thessaly_flood_2023": [
@@ -292,7 +293,7 @@ def _fetch_hazard_fractions_from_stac(
                     _harmonize_s2_l2a(_read_window(nir_post, tb, Resampling.bilinear)),
                     _harmonize_s2_l2a(_read_window(swir22_post, tb, Resampling.bilinear)),
                 )
-                burn_valid = np.isfinite(dnbr) & (dnbr >= 0.1) & valid_mask
+                burn_valid = np.isfinite(dnbr) & (dnbr > DNBR_BURN_THRESHOLD) & valid_mask
                 hazard_frac = float(burn_valid.sum()) / float(valid_mask.sum())
                 metrics.append((valid_frac, hazard_frac))
             return metrics, "stac_spectral_dnbr", (pre_item.id, post_item.id)
@@ -445,8 +446,6 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-DNBR_BURN_THRESHOLD = 0.10
-
 
 def _compute_nbr(nir, swir22, valid_mask):
     import numpy as np
@@ -485,7 +484,7 @@ def _compute_dnbr_hazard_fraction(pre_bands, post_bands):
     if valid_dnbr.size == 0:
         return None, "placeholder", {}
 
-    fraction = float(np.mean(valid_dnbr >= DNBR_BURN_THRESHOLD))
+    fraction = float(np.mean(valid_dnbr > DNBR_BURN_THRESHOLD))
     receipt_patch = {
         "pre_scene_id": pre_bands.get("scene_id"),
         "post_scene_id": post_bands.get("scene_id"),
