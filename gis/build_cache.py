@@ -207,7 +207,8 @@ def _fetch_hazard_fractions_from_stac(
     hazard: str,
     bbox: list[float],
     n_tiles: int,
-) -> tuple[list[tuple[float, float]], str] | None:
+) -> tuple[list[tuple[float, float]], str, tuple[str | None, str]] | None:
+    """Per-tile (valid, hazard) fractions, their source, and the (before, after) scene ids they were read from."""
     if preset_id not in STAC_FALLBACK_QUERIES:
         return None
     try:
@@ -252,7 +253,7 @@ def _fetch_hazard_fractions_from_stac(
                 water_valid = np.isfinite(mndwi) & (mndwi > 0.0) & valid_mask
                 hazard_frac = float(water_valid.sum()) / float(valid_mask.sum())
                 metrics.append((valid_frac, hazard_frac))
-            return metrics, "stac_spectral_mndwi"
+            return metrics, "stac_spectral_mndwi", (None, post_item.id)  # water is read from the after scene alone
 
         if hazard == "wildfire":
             scene_pair = SCENE_IDS.get(preset_id, [])
@@ -294,7 +295,7 @@ def _fetch_hazard_fractions_from_stac(
                 burn_valid = np.isfinite(dnbr) & (dnbr >= 0.1) & valid_mask
                 hazard_frac = float(burn_valid.sum()) / float(valid_mask.sum())
                 metrics.append((valid_frac, hazard_frac))
-            return metrics, "stac_spectral_dnbr"
+            return metrics, "stac_spectral_dnbr", (pre_item.id, post_item.id)
 
         return None
     except (*EXPECTED_STAC_ERRORS, ImportError) as exc:
@@ -341,10 +342,17 @@ def build_cache(
 
     hazard_source = "placeholder"
     spectral_metrics: list[tuple[float, float]] | None = None
+    before_id: str | None = None
+    after_id: str | None = None
     if real_stac:
         fetched_metrics = _fetch_hazard_fractions_from_stac(preset_id, hazard, bbox, n_tiles)
         if fetched_metrics is not None:
-            spectral_metrics, hazard_source = fetched_metrics
+            spectral_metrics, hazard_source, (before_id, after_id) = fetched_metrics
+    # Cite the scenes that were actually read. A flood is measured from the after scene alone, so the
+    # tile photo stands in as its "before".
+    if hazard == "flood" and tile_source.startswith("stac_cog:"):
+        tile_scene = tile_source.removeprefix("stac_cog:")
+        before_id = tile_scene if tile_scene != after_id else None
 
     for i, t_bbox in enumerate(tile_boxes):
         if spectral_metrics is not None:
@@ -402,13 +410,13 @@ def build_cache(
         },
         "geojson": {"type": "FeatureCollection", "features": features},
         "receipts": {
-            "stac_scene_ids": SCENE_IDS.get(preset_id, []),
+            "stac_scene_ids": [before_id or "", after_id or ""] if before_id or after_id else [],
             **(
                 {
-                    "pre_scene_id": SCENE_IDS[preset_id][0],
-                    "post_scene_id": SCENE_IDS[preset_id][1],
+                    "pre_scene_id": before_id,
+                    "post_scene_id": after_id,
                 }
-                if preset_id == "palisades_wildfire_2025" and len(SCENE_IDS.get(preset_id, [])) >= 2
+                if hazard == "wildfire" and before_id and after_id
                 else {}
             ),
         },
