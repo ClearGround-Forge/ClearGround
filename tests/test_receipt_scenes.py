@@ -30,14 +30,9 @@ def _build(monkeypatch, tmp_path, preset_id, tile_scene, hazard_scenes):
     return json.loads((out / "gis_result.json").read_text(encoding="utf-8"))["receipts"]
 
 
-def test_flood_cites_tile_scene_as_before(monkeypatch, tmp_path):
-    receipts = _build(monkeypatch, tmp_path, "thessaly_flood_2023", "TILES", (None, "POST"))
-    assert receipts["stac_scene_ids"] == ["TILES", "POST"]
-
-
-def test_flood_does_not_cite_one_scene_as_both(monkeypatch, tmp_path):
-    receipts = _build(monkeypatch, tmp_path, "thessaly_flood_2023", "POST", (None, "POST"))
-    assert receipts["stac_scene_ids"] == ["", "POST"]
+def test_flood_cites_the_mndwi_pair(monkeypatch, tmp_path):
+    receipts = _build(monkeypatch, tmp_path, "thessaly_flood_2023", "PRE", ("PRE", "POST"))
+    assert receipts["stac_scene_ids"] == ["PRE", "POST"]
 
 
 def test_wildfire_cites_the_dnbr_pair(monkeypatch, tmp_path):

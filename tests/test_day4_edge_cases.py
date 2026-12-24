@@ -76,7 +76,7 @@ def test_build_cache_spectral_metrics_and_cloud_mask(monkeypatch, tmp_path):
     monkeypatch.setattr(
         bc,
         "_fetch_hazard_fractions_from_stac",
-        lambda preset_id, hazard, bbox, n_tiles: (fake_metrics, "stac_spectral_mndwi", (None, "POST")),
+        lambda preset_id, hazard, bbox, n_tiles: (fake_metrics, "stac_spectral_mndwi", ("PRE", "POST")),
     )
 
     out_dir = bc.build_cache("thessaly_flood_2023", tmp_path, n_tiles=16, real_stac=True)

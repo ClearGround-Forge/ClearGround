@@ -14,10 +14,10 @@
   "tile_area_km2": 0.4096,
   "n_tiles": 16,
   "cloud_masked_tiles": 0,
-  "affected_tiles": 8,
+  "affected_tiles": 6,
   "uncertain_tiles": 1,
   "total_km2": 6.5536,
-  "affected_km2": 3.2768,
+  "affected_km2": 2.4576,
   "tiles_cache": {
     "file": "tiles_rgb.npz",
     "key": "tiles_rgb",
@@ -65,7 +65,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0000",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.502197265625,
+          "hazard_fraction": 0.500732421875,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -104,7 +104,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0001",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.923828125,
+          "hazard_fraction": 0.3681640625,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.4,
@@ -143,9 +143,9 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0002",
           "valid_fraction": 0.997802734375,
-          "hazard_fraction": 0.9963298262784438,
+          "hazard_fraction": 0.0019574259848299485,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -182,7 +182,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0003",
           "valid_fraction": 0.999267578125,
-          "hazard_fraction": 0.5778157830442219,
+          "hazard_fraction": 0.24358661128756415,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -221,7 +221,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0004",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.09130859375,
+          "hazard_fraction": 0.091064453125,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -260,7 +260,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0005",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.749267578125,
+          "hazard_fraction": 0.4990234375,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -299,9 +299,9 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0006",
           "valid_fraction": 0.995849609375,
-          "hazard_fraction": 0.8602598676146114,
+          "hazard_fraction": 0.015690120127482225,
           "cloud_masked": false,
-          "affected": true,
+          "affected": false,
           "land_cover_conf": 0.85,
           "uncertain": false
         }
@@ -338,7 +338,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0007",
           "valid_fraction": 0.94189453125,
-          "hazard_fraction": 0.3595127008812856,
+          "hazard_fraction": 0.16666666666666666,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -416,7 +416,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0009",
           "valid_fraction": 0.9990234375,
-          "hazard_fraction": 0.10532746823069404,
+          "hazard_fraction": 0.10166177908113393,
           "cloud_masked": false,
           "affected": true,
           "land_cover_conf": 0.85,
@@ -454,8 +454,8 @@
         },
         "properties": {
           "tile_id": "thessaly_flood_2023_0010",
-          "valid_fraction": 0.991943359375,
-          "hazard_fraction": 0.09771105094757568,
+          "valid_fraction": 0.991455078125,
+          "hazard_fraction": 0.009603545924649102,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
@@ -533,7 +533,7 @@
         "properties": {
           "tile_id": "thessaly_flood_2023_0012",
           "valid_fraction": 1.0,
-          "hazard_fraction": 0.000732421875,
+          "hazard_fraction": 0.00048828125,
           "cloud_masked": false,
           "affected": false,
           "land_cover_conf": 0.85,
