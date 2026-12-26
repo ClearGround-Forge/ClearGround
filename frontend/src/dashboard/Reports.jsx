@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from "react";
+import { Quiet } from "../components/Buttons";
 import { Logo } from "../components/Logo";
 import { cx } from "../theme";
 import { SLOW_SERVER } from "./api";
+import { downloadGeojson, downloadTriage } from "./exports";
 import { firstPlaces } from "./firstPlaces";
 import { area, colorOf, day, spot } from "./land";
 import PaperMap from "./PaperMap";
@@ -125,7 +127,13 @@ export default function Reports({ analysis, ask }) {
         preset={preset}
         presets={analysis.presets}
         running={running}
-        ask={ask}
+        ask={<>
+          {ask}
+          {result && <>
+            <Quiet onClick={() => downloadGeojson(preset, result)}>Download GeoJSON</Quiet>
+            <Quiet onClick={() => downloadTriage(preset, result)}>Export triage CSV</Quiet>
+          </>}
+        </>}
         onPick={analysis.pick}
         onRun={result ? () => print() : analysis.analyse}
         action={result ? "Print or save PDF" : state === "failed" ? "Try again" : undefined}

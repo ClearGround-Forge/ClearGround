@@ -40,7 +40,7 @@ export function EventHeader({ preset, presets, running, onPick, onRun, action = 
         <PresetPicker preset={preset} presets={presets} onPick={onPick} />
         <p className="mt-1.5 text-muted">{preset.description}</p>
       </div>
-      <div className="flex flex-none gap-2.5">
+      <div className="flex flex-none gap-2.5 max-md:flex-wrap">
         {ask}
         <Cta size="md" onClick={onRun} aria-disabled={running} className="justify-center aria-disabled:opacity-60 max-md:flex-1">
           {running ? "Running…" : action}
