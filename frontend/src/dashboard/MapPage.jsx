@@ -3,23 +3,25 @@ import { getTheme, useTheme } from "../appearance";
 import { cx, prefersReducedMotion } from "../theme";
 import { SLOW_SERVER } from "./api";
 import { mountMap } from "./drawMap";
-import { area, readTile, spot } from "./land";
+import { area, day, mapsUrl, readTile, spot } from "./land";
 import { EventHeader, HitList, predictionWarning } from "./parts";
 import MapAttribution from "./MapAttribution";
+import { PHOTOS } from "./photos";
 
 // Room the header, the list and the totals take from the map. On a phone they sit around it.
 const padding = () => (matchMedia("(max-width: 860px)").matches
   ? 20
   : { top: 116, right: 290, bottom: 128, left: 48 });
 
-function Tool({ label, onClick, children }) {
+function Tool({ label, onClick, pressed, children }) {
   return (
     <button
       type="button"
       aria-label={label}
+      aria-pressed={pressed}
       title={label}
       onClick={onClick}
-      className="flex size-9 cursor-pointer items-center justify-center text-muted transition-colors duration-160 hover:text-fg"
+      className="flex size-9 cursor-pointer items-center justify-center text-muted transition-colors duration-160 hover:text-fg aria-pressed:text-fg"
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-[18px]">
         {children}
@@ -36,10 +38,13 @@ export default function MapPage({ analysis, layers, ask }) {
   const shownPreset = useRef(preset.id);
   const [tile, setTile] = useState(null);
   const [ground, setGround] = useState("loading");
+  const [satellite, setSatellite] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [hover, setHover] = useState(null);     // land type under the pointer
   const [picked, setPicked] = useState(null);   // land type held down in the list
 
   const focus = hover ?? picked;
+  const photo = PHOTOS[preset.id];
   const summary = result?.summary;
   const hidden = summary?.cloud_masked_km2 ?? 0;
 
@@ -47,6 +52,7 @@ export default function MapPage({ analysis, layers, ask }) {
     try {
       map.current = mountMap(box.current, {
         bbox: preset.bbox, padding, still: prefersReducedMotion(), initialTheme: getTheme(), onTile: setTile, onGround: setGround,
+        onPhotoFailed: () => { setSatellite(false); setPhotoFailed(true); },
       });
     } catch {                                   // no WebGL
       setGround("unavailable");
@@ -68,6 +74,7 @@ export default function MapPage({ analysis, layers, ask }) {
   }, [result]);
   useEffect(() => { map.current?.set({ layers, focus }); }, [layers, focus]);
   useEffect(() => { map.current?.setTheme(theme); }, [theme]);
+  useEffect(() => { map.current?.setPhoto(satellite && photo ? photo : null); }, [satellite, photo]);
 
   const pickLand = (group) => {
     const next = group === picked ? null : group;
@@ -83,7 +90,7 @@ export default function MapPage({ analysis, layers, ask }) {
     loading: "Loading street map…",
     failed: "Street map tiles couldn’t load.",
     unavailable: "This browser couldn’t start the interactive map.",
-  }[ground];
+  }[ground] ?? (photoFailed ? "The satellite photo couldn’t load." : null);
 
   return (
     <div className="relative h-dvh min-h-[560px] overflow-hidden max-lg:flex max-lg:h-auto max-lg:flex-col max-lg:overflow-visible max-lg:pt-20 max-lg:pb-7">
@@ -101,7 +108,15 @@ export default function MapPage({ analysis, layers, ask }) {
           >
             {text[0]}
             <span className="block text-muted tabular-nums">{text[1]}</span>
-            {tile.picked && <span className="block text-muted tabular-nums">{spot([tile.at.lng, tile.at.lat])}</span>}
+            {tile.picked && <>
+              <span className="block text-muted tabular-nums">{spot([tile.at.lng, tile.at.lat])}</span>
+              <a
+                href={mapsUrl([tile.at.lng, tile.at.lat])} target="_blank" rel="noreferrer"
+                className="pointer-events-auto mt-1 block w-fit py-0.5 underline decoration-fg/40 underline-offset-4 transition-colors duration-160 hover:decoration-fg"
+              >
+                Open in Maps
+              </a>
+            </>}
           </p>
         )}
       </div>
@@ -157,11 +172,17 @@ export default function MapPage({ analysis, layers, ask }) {
             <Tool label="Show the whole area" onClick={() => { setPicked(null); map.current?.frame(null); }}>
               <path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" />
             </Tool>
+            {photo && ground !== "unavailable" && (
+              <Tool label="Satellite photo" pressed={satellite} onClick={() => { setPhotoFailed(false); setSatellite(!satellite); }}>
+                <path d="M5 5h14v14H5zM5 16l4.5-4.5L17 19M13 15l2.5-2.5L19 16" />
+                <circle cx="14.5" cy="8.8" r="1.2" />
+              </Tool>
+            )}
           </div>
           <p className="text-right text-[11px] leading-[1.6] text-muted max-lg:text-left">
             <MapAttribution />
             <br />
-            Contains modified Copernicus Sentinel data
+            Contains modified Copernicus Sentinel data{satellite && photo && `, photo from ${day(preset.after_date)}`}
             <br />
             Model training data from{" "}
             <a href="https://zenodo.org/records/7711810" target="_blank" rel="noreferrer" className="hover:text-fg">

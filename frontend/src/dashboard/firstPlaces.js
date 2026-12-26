@@ -23,6 +23,7 @@ export function firstPlaces(result, limit = 5) {
     places.push({
       id: worst.properties.tile_id, group, at: [(w + e) / 2, (s + n) / 2],
       priority: worst.properties.uncertain ? "low" : worst.properties.priority,
+      tiles: tiles.length,
       affected_km2: tiles.reduce((sum, t) => sum + t.properties.affected_km2, 0),
     });
   }

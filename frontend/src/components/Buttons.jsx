@@ -24,6 +24,21 @@ export function Cta({ size = "sm", className, ...props }) {
   );
 }
 
+// The outlined button that sits beside a Cta
+export function Quiet({ className, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cx(
+        "h-10 cursor-pointer whitespace-nowrap rounded-lg border border-fg/18 bg-bg px-4 text-[14px]",
+        "[transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-fg/50 active:scale-97 aria-expanded:border-fg/50",
+        className,
+      )}
+    />
+  );
+}
+
 export function Ghost({ className, ...props }) {
   return (
     <a

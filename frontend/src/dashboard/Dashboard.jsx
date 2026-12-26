@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync, preconnect } from "react-dom";
+import { Quiet } from "../components/Buttons";
 import { Logo } from "../components/Logo";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { cx } from "../theme";
@@ -125,16 +126,14 @@ export default function Dashboard() {
     askBtn.current?.focus();
   };
   const ask = analysis.result && (
-    <button
+    <Quiet
       ref={askBtn}
-      type="button"
       aria-controls="chat"
       aria-expanded={chatOpen}
       onClick={() => setAsking(!asking)}
-      className="h-10 cursor-pointer rounded-lg border border-fg/18 bg-bg px-4 text-[14px] [transition:border-color_160ms_ease,scale_140ms_var(--ease-brand)] hover:border-fg/50 active:scale-97 aria-expanded:border-fg/50"
     >
       Ask
-    </button>
+    </Quiet>
   );
 
   const toggleLayer = (k) => setLayers((now) => ({ ...now, [k]: !now[k] }));
