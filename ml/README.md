@@ -1,4 +1,4 @@
- # ClearGround ML Module
+# ClearGround ML Module
 
 CPU only land cover classification engine for ClearGround. Given 64x64 pre-event Sentinel-2 RGB tiles (640m x 640m at 10m/px), ml/ predicts the 7 contract land cover classes (Residential, Industrial, Highway, Annual Crop, Pasture, Forest, River) so that the backend fusion can take the physics derived hazard masks (MNDWI flood, dNBR wildfire) and turn them into a prioritised triage brief.
 
@@ -40,6 +40,9 @@ python -m ml.qa_check
 python -m ml.qa_check \
   --tiles data/cache/<preset_id>/tiles_rgb.npz \
   --gis-json data/cache/<preset_id>/gis_result.json
+
+# Real-tile FP32 vs INT8 quantisation audit across both 20x20 presets
+python -m ml.quant_audit --runs 5 --markdown
 ```
 
 ---
@@ -120,12 +123,44 @@ Inference is via `onnxruntime.InferenceSession` (CPUExecutionProvider, ORT_ENABL
 | **FP32** | 44.72 MB | 114.92 ms | 1.796 ms | 1.00× |
 | **INT8** | 11.30 MB | 70.56 ms | 1.103 ms | **1.63×** |
 
-### Live deployed API verification (`api.daerul.tech`, Dec 23, 2026)
-Verified live across both active presets (`15` valid tiles + `1` cloud-masked tile per preset, warm wall time `229–298 ms` total):
-* `thessaly_flood_2023`: `52.69 ms` (`fp32`) vs `29.11 ms` (`int8`) — **1.81×** live speedup
-* `palisades_wildfire_2025`: `52.34 ms` (`fp32`) vs `29.22 ms` (`int8`) — **1.79×** live speedup
+### Live deployed API verification (`api.daerul.tech`, Dec 26, 2026)
+Checked live on the Azure `Standard_B2als_v2` VM (2 logical CPUs, Docker container running ONNX Runtime `1.21.0`, `CPUExecutionProvider`) across both full 20x20 (400-tile) Sentinel-2 L2A presets after skipping `cloud_masked` tiles:
+* `thessaly_flood_2023` (398 valid, 2 cloud-masked): `1289 ms` avg (`1225.33-1386.02 ms`, `fp32`) vs `739 ms` avg (`706.97-787.86 ms`, `int8`), **1.75×** live speedup
+* `palisades_wildfire_2025` (396 valid, 4 cloud-masked): `1254 ms` avg (`1214.62-1308.16 ms`, `fp32`) vs `693 ms` avg (`670.13-738.83 ms`, `int8`), **1.81×** live speedup
 
 *(Use [`BENCHMARK_LOG.md`](../BENCHMARK_LOG.md) as the single source of truth for demo and submission metrics.)*
+
+---
+
+## Real-tile quantisation audit (`ml/quant_audit.py`)
+
+Run `python -m ml.quant_audit --runs 5 --markdown` to reproduce these numbers on the cached 20x20 Sentinel-2 presets. VM run below used ONNX Runtime `1.32.0` on the 2-vCPU Azure VM with `conf_threshold = 0.50` and high-priority built-up classes `{Residential, Industrial, Highway}`.
+
+### FP32 vs INT8 agreement and label flips (20x20 caches)
+
+| Preset | Valid Tiles (Cloud Excl.) | Raw Agreement | Gated Agreement | FP32 >= 0.50 Agree | Total Flips (Gated / Both >= 0.50) | Confident Built-Up Boundary Flips |
+|---|---:|---:|---:|---:|---:|---:|
+| Thessaly Floods (2023) | 398 (2) | 96.0% | 95.0% | 98.1% (373 tiles) | 16 (11 / 5) | **1** |
+| Pacific Palisades Wildfire (2025) | 396 (4) | 91.9% | 91.9% | 98.2% (223 tiles) | 32 (30 / 2) | **2** |
+
+### Confidence breakdown and `< 0.50` uncertainty gate
+
+| Preset | Model | < 0.50 (Uncertain) | 0.50–0.70 | 0.70–0.90 | >= 0.90 | Mean Conf |
+|---|---|---:|---:|---:|---:|---:|
+| Thessaly Floods (2023) | FP32 | 25 (6.3%) | 46 | 84 | 243 | 0.846 |
+| Thessaly Floods (2023) | INT8 | 26 (6.5%) | 55 | 77 | 240 | 0.842 |
+| Pacific Palisades Wildfire (2025) | FP32 | 173 (43.7%) | 78 | 59 | 86 | 0.607 |
+| Pacific Palisades Wildfire (2025) | INT8 | 177 (44.7%) | 87 | 51 | 81 | 0.598 |
+
+### Probability drift and VM median CPU runtime (5 runs/preset)
+
+| Preset | Mean Abs Prob Diff | p95 Tile Max Prob Diff | Max Prob Diff | Mean Conf Shift (INT8 - FP32) | FP32 Median | INT8 Median | Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Thessaly Floods (2023) | 0.0088 | 0.1472 | 0.5392 | -0.0040 | 1231.76 ms (3.095 ms/tile) | 671.09 ms (1.686 ms/tile) | **1.84×** |
+| Pacific Palisades Wildfire (2025) | 0.0161 | 0.1893 | 0.4933 | -0.0087 | 1222.15 ms (3.086 ms/tile) | 667.57 ms (1.686 ms/tile) | **1.83×** |
+
+* **Overall (794 non-cloud tiles):** FP32 and INT8 match on `94.0%` (746/794) of raw labels, with a mean absolute probability difference of `0.0124` and mean confidence shift of `-0.0064`. 7 tiles flip when both models are at or above `0.50` confidence, and `3` confident flips cross between built-up and non-built-up classes.
+* **Domain shift and gating:** On `palisades_wildfire_2025`, the non-European coastal chaparral and wildland-urban terrain pushes `43.7%` (FP32) / `44.7%` (INT8) of tiles below the `0.50` confidence gate. `98.2%` agreement across all `223` FP32 `>= 0.50` tiles, with `2` flips where both models reach `0.50` (top flip pairs: `Forest -> Pasture` 8, `River -> Pasture` 8, `Industrial -> Pasture` 7, `River -> Forest` 2, `Forest -> River` 2).
 
 ---
 

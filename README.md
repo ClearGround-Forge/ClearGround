@@ -7,6 +7,10 @@ page and dashboard, plus a FastAPI service for flood and wildfire presets.
 The dashboard defaults to the hosted API for live model inference and chat.
 The local FastAPI service defaults to deterministic mock data.
 
+- **Live dashboard:** https://clearground-forge.github.io/clearground-live/dashboard.html
+- **Live API health:** https://api.daerul.tech/health
+
+
 ## Features
 
 - Flood and wildfire scenario presets
@@ -23,9 +27,14 @@ The local FastAPI service defaults to deterministic mock data.
 
 ```text
 ClearGround/
-├── backend/          # FastAPI application and Docker configuration
+├── backend/          # FastAPI application and Docker        configuration 
 ├── frontend/         # React, Tailwind CSS, and Vite application
+├── ml/               # ResNet-18 ONNX FP32/INT8 inference and QA
+├── gis/              # Sentinel-2 STAC flood and wildfire pipeline
+├── data/             # Precomputed 20x20 real-STAC preset caches
 ├── contract/         # Versioned API contract and example responses
+├── tests/            # Unit, contract, and cache parity tests
+├── BENCHMARK_LOG.md  # Canonical Azure VM CPU latency benchmarks
 ├── .env.example      # Environment variables used by the backend
 ├── CONTRIBUTING.md   # Team branch and pull request workflow
 └── README.md
@@ -35,6 +44,8 @@ ClearGround/
 
 - **Frontend:** React 19, Tailwind CSS 4, Vite
 - **Backend:** Python 3.12, FastAPI, Uvicorn
+- **ML inference:** PyTorch (ResNet-18 EuroSAT 10 → 7 fold), ONNX Runtime CPU (FP32 & static INT8)
+- **GIS & imagery:** Sentinel-2 L2A STAC COGs, MNDWI flood & dNBR wildfire spectral indices
 - **API contract:** JSON/GeoJSON documented in `contract/API_CONTRACT.md`
 - **Container:** Docker
 
@@ -75,7 +86,7 @@ Copy `.env.example` to `.env` and adjust the values as needed:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `MOCK_MODE` | `1` | Use deterministic mock predictions when enabled |
-| `GEMINI_API_KEY` | empty | Reserved for live grounded chat integration |
+| `GEMINI_API_KEY` | empty | Gemini API key for live grounded chat (falls back safely if unset)|
 | `VERSION` | `dev` | Version returned by `/health` |
 
 Never commit `.env` or API keys.
@@ -134,5 +145,7 @@ docker run --rm -p 8000:8000 -e MOCK_MODE=1 clearground-backend
 
 - [Backend setup](backend/README.md)
 - [Frontend setup](frontend/README.md)
+- [ML module & quantization audit](ml/README.md)
+- [Benchmark log](BENCHMARK_LOG.md)
 - [Contribution workflow](CONTRIBUTING.md)
 - [API contract](contract/API_CONTRACT.md)
