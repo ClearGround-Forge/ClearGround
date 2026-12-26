@@ -3,7 +3,7 @@ import { getTheme, useTheme } from "../appearance";
 import { cx, prefersReducedMotion } from "../theme";
 import { SLOW_SERVER } from "./api";
 import { mountMap } from "./drawMap";
-import { area, day, readTile, spot } from "./land";
+import { area, day, mapsUrl, readTile, spot } from "./land";
 import { EventHeader, HitList, predictionWarning } from "./parts";
 import MapAttribution from "./MapAttribution";
 import { PHOTOS } from "./photos";
@@ -108,7 +108,15 @@ export default function MapPage({ analysis, layers, ask }) {
           >
             {text[0]}
             <span className="block text-muted tabular-nums">{text[1]}</span>
-            {tile.picked && <span className="block text-muted tabular-nums">{spot([tile.at.lng, tile.at.lat])}</span>}
+            {tile.picked && <>
+              <span className="block text-muted tabular-nums">{spot([tile.at.lng, tile.at.lat])}</span>
+              <a
+                href={mapsUrl([tile.at.lng, tile.at.lat])} target="_blank" rel="noreferrer"
+                className="pointer-events-auto mt-1 block w-fit py-0.5 underline decoration-fg/40 underline-offset-4 transition-colors duration-160 hover:decoration-fg"
+              >
+                Open in Maps
+              </a>
+            </>}
           </p>
         )}
       </div>

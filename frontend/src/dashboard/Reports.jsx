@@ -5,7 +5,7 @@ import { cx } from "../theme";
 import { SLOW_SERVER } from "./api";
 import { downloadGeojson, downloadTriage } from "./exports";
 import { firstPlaces } from "./firstPlaces";
-import { area, colorOf, day, spot } from "./land";
+import { area, colorOf, day, mapsUrl, spot } from "./land";
 import PaperMap from "./PaperMap";
 import { EventHeader, predictionWarning } from "./parts";
 
@@ -85,7 +85,12 @@ function Paper({ preset, word, result }) {
           rows={places.map((p, i) => [
             p.id,
             <><span className="mr-2.5 inline-flex size-[18px] items-center justify-center rounded-full bg-[#111] text-[11px] leading-none text-white">{i + 1}</span>{p.group}</>,
-            area(p.affected_km2), spot(p.at),
+            area(p.affected_km2),
+            // On paper only the coordinates show, but in a saved PDF they still open the map
+            <a href={mapsUrl(p.at)} target="_blank" rel="noreferrer" className="group">
+              {spot(p.at)}{" "}
+              <span className="ml-2 underline decoration-black/30 underline-offset-4 group-hover:decoration-black @max-[600px]:ml-0 @max-[600px]:block print:hidden">Open in Maps</span>
+            </a>,
           ])}
         />
       )}

@@ -109,9 +109,10 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
   }
   const wake = () => { if (ready && !frame) frame = requestAnimationFrame(draw); };
 
-  /* ----- the marked tile: the one under the pointer, or else the one that was pressed ----- */
+  /* ----- the marked tile: the one that was pressed, or else the one under the pointer.
+     A pressed tile keeps its label, so the link in it can be reached. ----- */
   function report() {
-    const tile = hovered ?? picked;
+    const tile = picked ?? hovered;
     if (!tile) return onTile(null);
     const b = boundsOf([tile]), top = map.project([b.getCenter().lng, b.getNorth()]);
     onTile({ properties: tile.properties, at: b.getCenter(), x: top.x, y: top.y, picked: tile === picked });

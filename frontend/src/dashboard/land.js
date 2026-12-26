@@ -24,6 +24,10 @@ const dms = (deg, [plus, minus]) => {
 export const spot = ([lon, lat], coords = getSettings().coords) =>
   (coords === "dms" ? `${dms(lat, "NS")} ${dms(lon, "EW")}` : `${lat.toFixed(4)}, ${lon.toFixed(4)}`);
 
+// A pin at that place in Google Maps, which opens the app on a phone
+export const mapsUrl = ([lon, lat]) =>
+  `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)}%2C${lon.toFixed(5)}`;
+
 export const day = (iso) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 export const groupOf = (tile) => (tile.uncertain ? "Uncertain" : tile.land_cover);
