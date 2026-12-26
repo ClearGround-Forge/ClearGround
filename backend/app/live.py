@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import sys
 import time
@@ -39,6 +40,19 @@ def _scene_dt(scene_id, fallback):
     return f"{d[:4]}-{d[4:6]}-{d[6:8]}T{d[9:11]}:{d[11:13]}:{d[13:15]}Z"
 
 
+def _tile_area_km2(features_in):
+    # real ground area of one tile polygon, not the 640m model patch
+    try:
+        ring = features_in[0]["geometry"]["coordinates"][0]
+    except (KeyError, IndexError, TypeError):
+        return mock.TILE_AREA
+    lons = [c[0] for c in ring]; lats = [c[1] for c in ring]
+    lat = math.radians(sum(lats) / len(lats))
+    width_km = (max(lons) - min(lons)) * 111.32 * math.cos(lat)
+    height_km = (max(lats) - min(lats)) * 110.57
+    return round(width_km * height_km, 4)
+
+
 def predict(preset, model):
     import numpy as np
     from ml.inference import classify_tiles, get_model_stats
@@ -55,6 +69,7 @@ def predict(preset, model):
     classified = dict(zip(clear, zip(result.labels, result.confidences)))
     ml_ms = result.total_ms
 
+    tile_area = _tile_area_km2(features_in)
     features = []
     for i, feat in enumerate(features_in):
         props_in = feat["properties"]
@@ -76,7 +91,7 @@ def predict(preset, model):
             cover, conf = classified[i]
             conf = round(float(conf), 3)
             props = {"status": status, "hazard_fraction": hazard,
-                     "affected_km2": round(hazard * valid * mock.TILE_AREA, 4) if status == "affected" else 0.0,
+                     "affected_km2": round(hazard * valid * tile_area, 4) if status == "affected" else 0.0,
                      "cloud_fraction": cloud, "valid_fraction": valid,
                      "land_cover": cover, "land_cover_conf": conf,
                      "uncertain": conf < 0.50,
@@ -89,7 +104,7 @@ def predict(preset, model):
 
     affected = round(sum(f["properties"]["affected_km2"] for f in features), 4)
     cloud_tiles = sum(1 for f in features if f["properties"]["status"] == "cloud_masked")
-    cloud_km2 = round(cloud_tiles * mock.TILE_AREA, 4)
+    cloud_km2 = round(cloud_tiles * tile_area, 4)
     stats = get_model_stats()
     scene_ids = gis.get("receipts", {}).get("stac_scene_ids", ["", ""])
 
@@ -98,9 +113,9 @@ def predict(preset, model):
         "bbox": preset["bbox"],
         "grid": {"rows": int(round(len(features) ** 0.5)), "cols": int(round(len(features) ** 0.5)),
                  "n_tiles": len(features), "tile_px": 64, "tile_m": 640,
-                 "utm_epsg": preset["utm_epsg"], "tile_area_km2": mock.TILE_AREA},
+                 "utm_epsg": preset["utm_epsg"], "tile_area_km2": tile_area},
         "geojson": {"type": "FeatureCollection", "features": features},
-        "summary": {"total_km2": round(len(features) * mock.TILE_AREA, 4),
+        "summary": {"total_km2": round(len(features) * tile_area, 4),
                     "affected_km2": affected, "cloud_masked_km2": cloud_km2},
         "brief": mock._brief(preset, features, affected, cloud_km2),
         "receipts": {
