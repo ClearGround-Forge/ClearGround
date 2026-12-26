@@ -33,11 +33,12 @@ function stripes(theme) {
   return { width: n, height: n, data };
 }
 
-export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGround }) {
+export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGround, onPhotoFailed }) {
   let area = bbox, result = null, startedAt = 0, frame = 0, last = 0, ready = false, stopped = false;
   let hovered = null, picked = null;
   let theme = initialTheme, groundLoaded = false;
   let props = { layers: {}, focus: null };
+  let photo = null, photoUrl = null;   // the photo to show, and the one the map holds
   let scanning = false;   // whether the scan line is on the map
   const now = {};   // how visible each land type is, 0-1
 
@@ -63,6 +64,22 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
     put("tiles", tiles);
     put("hits", tiles.filter((f) => f.properties.status === "affected").map(square));
     if (!result) { put("scan", []); scanning = false; }
+  }
+
+  // The photo lies on the ground, under everything the analysis draws. It loads on first use.
+  function drawPhoto() {
+    if (!ready) return;
+    if (photo && !photoUrl) {
+      map.addSource("photo", { type: "image", url: photo.url, coordinates: photo.corners });
+      map.addLayer({ id: "photo", type: "raster", source: "photo", paint: {
+        "raster-opacity": 0, "raster-opacity-transition": { duration: still ? 0 : 300 }, "raster-fade-duration": 0,
+        "raster-brightness-max": 0.75, "raster-saturation": -0.25,   // held back, so the land colours still lead
+      } }, "clouds");
+    } else if (photo && photo.url !== photoUrl) {
+      map.getSource("photo").updateImage({ url: photo.url, coordinates: photo.corners });
+    }
+    if (photo) photoUrl = photo.url;
+    if (photoUrl) map.setPaintProperty("photo", "raster-opacity", photo ? 1 : 0);
   }
 
   function draw(t) {
@@ -127,6 +144,12 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
   });
   map.on("move", () => { if (hovered || picked) report(); });
   map.on("error", (e) => {
+    if (e.sourceId === "photo") {            // take it off, so the next try starts afresh
+      map.removeLayer("photo");
+      map.removeSource("photo");
+      photo = photoUrl = null;
+      return onPhotoFailed();
+    }
     if (!groundLoaded && (e.sourceId === "ground" || !ready)) onGround("failed");
   });
   map.on("sourcedata", (e) => {
@@ -144,11 +167,13 @@ export function mountMap(el, { bbox, padding, still, initialTheme, onTile, onGro
     ready = true;
     drawArea();
     drawResult();
+    drawPhoto();
     wake();
   });
 
   return {
     set(next) { props = { ...props, ...next }; wake(); },
+    setPhoto(next) { photo = next; drawPhoto(); },
     setTheme(next) {
       if (theme === next) return;
       theme = next;
