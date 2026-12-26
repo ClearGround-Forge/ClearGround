@@ -27,7 +27,7 @@ The local FastAPI service defaults to deterministic mock data.
 
 ```text
 ClearGround/
-├── backend/          # FastAPI application and Docker        configuration 
+├── backend/          # FastAPI application and Docker configuration 
 ├── frontend/         # React, Tailwind CSS, and Vite application
 ├── ml/               # ResNet-18 ONNX FP32/INT8 inference and QA
 ├── gis/              # Sentinel-2 STAC flood and wildfire pipeline
